@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>微信AI模拟器 - 终极修复版</title>
+<style>
+/* ==============================================================
+   全局重置与变量
+============================================================== */
+:root{
+  --bg:#F5F5F5;
+  --bg2:#FAFAFA;
+  --card:#FFFFFF;
+  --t1:#191919;
+  --t2:#868686;
+  --t3:#B0B0B0;
+  --bd:#E8E8E8;
+  --bub:#95EC69;
+  --abub:#FFFFFF;
+  --grn:#07C160;
+  --grn-hover:#06AD56;
+  --blu:#576B95;
+  --red:#FA5151;
+  --nav:#F7F7F7;
+  --hdr:rgba(247,247,247,.95);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --custom-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  --chat-font-size: 16px;
+  --chat-avatar-size: 42px; 
+}
+.dark{
+  --bg:#121212;
+  --bg2:#1C1C1E;
+  --card:#2C2C2E;
+  --t1:#FFFFFF;
+  --t2:#AEAEAE;
+  --t3:#636363;
+  --bd:#38383A;
+  --abub:#3A3A3C;
+  --nav:#1C1C1E;
+  --hdr:rgba(28,28,30,.95);
+}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-tap-highlight-color:transparent;
+  font-family:var(--custom-font);
+}
+input, button, select, textarea {
+  font-family: inherit; 
+}
+body {
+  margin: 0; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  height: 100vh;
+  background-color: #EBEBE9; 
+  user-select: none;
+  color: var(--t1);
+  overflow: hidden; 
+}
+.phone-frame {
+  width: 320px; 
+  height: 680px;
+  background-color: #FFFFFF;
+  border-radius: 45px;
+  box-shadow: 
+      0 0 0 1.5px #B0B0B0,
+      0 20px 50px rgba(0, 0, 0, 0.15);
+  position: relative; 
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.phone-frame.fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+}
+.screen {
+  width: 100%; 
+  height: 100%;
+  background-color: #000;
+  position: absolute; 
+  top: 0; 
+  left: 0;
+  display: flex; 
+  flex-direction: column; 
+  align-items: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+}
+.home-indicator {
+  width: 100px; 
+  height: 4px; 
+  background-color: #D0D0D0;
+  border-radius: 10px; 
+  position: absolute; 
+  bottom: 12px;
+  z-index: 9999; 
+  cursor: pointer; 
+  transition: background-color 0.2s;
+}
+.home-indicator:active {
+  background-color: #A0A0A0; 
+}
+.arrow{
+  width:14px;
+  height:14px;
+  fill:none;
+  stroke:var(--t3);
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex-shrink:0;
+  margin-left:4px;
+}
+#desktop {
+  width:100%;
+  height:100%;
+  position:absolute;
+  top:0;
+  left:0;
+  background:#EBEBE9; 
+  background-size:cover;
+  display:flex;
+  flex-direction:column;
+  transition:transform .4s cubic-bezier(.2,.9,.3,1.1);
+}
+#desktop.shrunk{
+  transform:scale(.92);
+  border-radius:25px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.sbar{ height:20px; } 
+.agrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:25px 20px;
+  padding:30px 20px;
+  flex:1;
+  align-content:start;
+}
+.aitem{ display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:transform .2s; }
+.aitem:active{ transform:scale(.95); }
+.aico{
+  width:64px; height:64px; border-radius:14px;
+  box-shadow:var(--shadow-md); margin-bottom:6px;
+  display:flex; justify-content:center; align-items:center; background-size:cover;
+}
+.anam{ color:#000; font-size:12px; font-weight:500; }
+.appw {
+  width:100%; height:100%; position:absolute; top:0; left:0;
+  z-index:100; transform:scale(.3); opacity:0; border-radius:40px;
+  pointer-events:none; transition:all .45s cubic-bezier(.2,.9,.3,1.1);
+  overflow:hidden; display:flex; flex-direction:column; background:var(--bg);
+}
+.appw.on{
+  transform:scale(1); opacity:1; border-radius:0; pointer-events:auto;
+}
+.pg{
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  display:none; flex-direction:column; background:var(--bg); z-index:1;
+}
+.pg.on{ display:flex; z-index:5; }
+.pg.top{ z-index:10; }
+.phdr{
+  background:var(--hdr); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  padding:40px 16px 12px; 
+  display:flex; justify-content:space-between; align-items:center; font-size:17px;
+  font-weight:600; border-bottom:.5px solid var(--bd); z-index:10; flex-shrink:0;
+  color:var(--t1); min-height:44px;
+}
+.hbtn{
+  padding:6px; cursor:pointer; background:none; border:none; color:var(--t1);
+  font-size:16px; display:flex; align-items:center; min-width:32px;
+  min-height:32px; border-radius:8px; transition:background .2s;
+}
+.hbtn:active{ background:rgba(0,0,0,.05); }
+.hbtn svg{ width:22px; height:22px; }
+.pbody{
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--bg); padding-bottom:20px;
+}
+.bnav{
+  flex-shrink:0; height:10.55%; width:100%; background:var(--nav); border-top:.5px solid var(--bd);
+  display:flex; justify-content:space-around; align-items:flex-start; padding-top:10px; z-index:50;
+}
+.ni{
+  display:flex; flex-direction:column; align-items:center; cursor:pointer;
+  color:var(--t2); padding:0 12px; position:relative; transition:color .2s;
+}
+.ni.ac{ color:var(--grn); }
+.ni svg{ width:26px; height:26px; margin-bottom:3px; }
+.ni span{ font-size:11px; font-weight:500; }
+.sbar2{ background:var(--bg); padding:10px 12px; }
+.sinp{
+  background:var(--card); border-radius:var(--radius-md); height:36px;
+  display:flex; align-items:center; padding:0 12px; color:var(--t3);
+  font-size:15px; box-shadow:var(--shadow-sm);
+}
+.sinp input{
+  flex:1; border:none; outline:none; background:0; font-size:15px;
+  color:var(--t1); margin-left:8px;
+}
+.cli{
+  display:flex; padding:14px 16px; align-items:center; border-bottom:.5px solid var(--bd);
+  cursor:pointer; background:var(--card); position:relative; transition:background .2s;
+}
+.cli:active{ background:rgba(0,0,0,.03); }
+.clav{
+  width:50px; height:50px; border-radius:var(--radius-md); background:#CCC;
+  margin-right:14px; flex-shrink:0; background-size:cover; background-position:center;
+  display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-sm); cursor:pointer;
+}
+.clif{ flex:1; min-width:0; }
+.clt{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.cln{ font-size:16px; color:var(--t1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+.clti{ font-size:12px; color:var(--t3); flex-shrink:0; margin-left:10px; }
+.clm{ font-size:14px; color:var(--t2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sc{ background:var(--card); margin:10px 0; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); overflow:hidden; }
+.sr{
+  display:flex; justify-content:space-between; align-items:center; padding:14px 16px;
+  border-bottom:.5px solid var(--bd); cursor:pointer; color:var(--t1); transition:background .2s;
+}
+.sr:last-child{ border-bottom:none; }
+.sr:active{ background:rgba(0,0,0,.03); }
+.sl{ font-size:16px; flex-shrink:0; display:flex; align-items:center; gap:12px; }
+.sv{ font-size:15px; color:var(--t2); display:flex; align-items:center; gap:4px; flex:1; justify-content:flex-end; min-width:0; }
+.svin{ border:none; outline:none; text-align:right; font-size:15px; color:var(--t2); background:0; flex:1; margin-left:15px; }
+.stitle{ padding:8px 16px; font-size:13px; color:var(--t2); background:var(--bg); font-weight:500; }
+.tgl{ width:51px; height:31px; border-radius:16px; background:#E5E5E5; position:relative; cursor:pointer; transition:background .3s; flex-shrink:0; }
+.tgl.on{ background:var(--grn); }
+.tgl::after{ content:''; position:absolute; top:2px; left:2px; width:27px; height:27px; background:#FFF; border-radius:50%; transition:transform .3s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.tgl.on::after{ transform:translateX(20px); }
+.fg{ padding:14px 16px; background:var(--card); border-bottom:.5px solid var(--bd); display:flex; align-items:center; flex-wrap:wrap; }
+.fl{ font-size:15px; color:var(--t1); width:100px; flex-shrink:0; font-weight:500; }
+.fi{ flex:1; border:none; outline:none; font-size:15px; background:0; color:var(--t2); text-align:right; }
+.fbtn{
+  display:block; width:calc(100% - 32px); margin:20px auto; padding:14px;
+  background:var(--grn); color:#FFF; border:none; border-radius:var(--radius-md);
+  font-size:17px; font-weight:600; cursor:pointer; text-align:center; box-shadow:var(--shadow-sm);
+  transition:background .2s, transform .2s;
+}
+.fbtn:active{ background:var(--grn-hover); transform:scale(.98); }
+.fbtn.dg{ background:var(--card); color:var(--red); }
+.fbtn.dg:active{ background:rgba(250,81,81,.1); }
+.pcard{ background:var(--card); padding:24px 16px; display:flex; align-items:center; gap:16px; margin-bottom:10px; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); cursor:pointer; transition:background .2s; }
+.pcard:active{ background:rgba(0,0,0,.03); }
+.pcav{ width:68px; height:68px; border-radius:var(--radius-md); background:#CCC; flex-shrink:0; background-size:cover; background-position:center; box-shadow:var(--shadow-sm); }
+.pcnm{ font-size:22px; font-weight:600; margin-bottom:4px; }
+.pcsub{ font-size:14px; color:var(--t2); margin-top:2px; }
+
+.cmsg{ flex:1; overflow-y:auto; padding:60px 12px 20px; display:flex; flex-direction:column; gap:16px; background:var(--bg); }
+.mrow{ display:flex; width:100%; align-items:flex-start; }
+.mrow.u{ justify-content:flex-end; }
+.mrow.a{ justify-content:flex-start; position: relative; }
+.mav{ width:var(--chat-avatar-size); height:var(--chat-avatar-size); border-radius:var(--radius-sm); background:#CCC; flex-shrink:0; background-size:cover; box-shadow:var(--shadow-sm); }
+.mrow.u .mav{ margin-left:10px; }
+.mrow.a .mav{ margin-right:10px; }
+.mbub{ max-width:70%; padding:12px 16px; border-radius:var(--radius-md); font-size:var(--chat-font-size); font-family:var(--custom-font); line-height:1.5; word-wrap:break-word; position:relative; box-shadow:var(--shadow-sm); }
+.mrow.u .mbub{ background:var(--bub); color:#000; border-top-right-radius:4px; }
+.mrow.a .mbub{ background:var(--abub); color:var(--t1); border-top-left-radius:4px; }
+
+.thought-bubble {
+  position: absolute; background: var(--card); color: var(--t2); padding: 10px 16px;
+  border-radius: 20px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  max-width: 220px; z-index: 100; pointer-events: none; opacity: 0;
+  left: 20px; bottom: 100%; margin-bottom: 12px; transform-origin: bottom left; 
+  transform: translateY(10px) scale(0.9); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 0.5px solid var(--bd); white-space: pre-wrap; word-break: break-all;
+}
+.thought-bubble::before { content: ''; position: absolute; bottom: -10px; left: 18px; width: 10px; height: 10px; background: var(--card); border-radius: 50%; border: 0.5px solid var(--bd); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.thought-bubble::after { content: ''; position: absolute; bottom: -20px; left: 12px; width: 6px; height: 6px; background: var(--card); border-radius: 50%; border: 0.5px solid var(--bd); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.thought-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+.ibar {
+    min-height: 50px;
+    background: var(--nav);
+    border-top: .5px solid var(--bd);
+    display: flex;
+    align-items: center; 
+    padding: 8px 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    position: relative;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 10;
+}
+.ibtn {
+    width: 27px;
+    height: 27px;
+    color: var(--t1);
+    flex-shrink: 0;
+    cursor: pointer;
+    background: none;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.2s;
+}
+.ibtn:active { opacity: 0.7; }
+.ibtn svg { width: 100%; height: 100%; color: var(--t1); }
+
+.ibinw {
+    flex: 1;
+    height: 35px;
+    background: var(--card);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    box-shadow: var(--shadow-sm);
+}
+.ibin {
+    flex: 1;
+    height: 100%;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    background: transparent;
+    color: var(--t1);
+}
+.sbtn { 
+    background: var(--grn); 
+    color: #fff; 
+    border: none; 
+    border-radius: 4px; 
+    height: 35px; 
+    padding: 0 16px; 
+    font-size: 15px; 
+    font-weight: 600; 
+    display: none; 
+    box-shadow: var(--shadow-sm); 
+    transition: background .2s; 
+}
+.sbtn.sh { display: block; }
+.sbtn:active { background: var(--grn-hover); }
+
+.pmen{ background:var(--bg2); border-top:.5px solid var(--bd); padding:18px 24px 28px; display:none; flex-wrap:wrap; gap:20px; z-index:10; }
+.pmen.sh{ display:flex; }
+.pmi{ width:60px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; transition:transform .2s; }
+.pmi:active{ transform:scale(.95); }
+.pmico{ width:60px; height:60px; background:var(--card); border-radius:var(--radius-md); display:flex; justify-content:center; align-items:center; color:var(--t1); font-size:24px; box-shadow:var(--shadow-sm); }
+.pml{ font-size:12px; color:var(--t2); text-align:center; }
+.ctx{
+  position:absolute;
+  z-index:999; background:#4C4C4C; border-radius:var(--radius-md); display:none; flex-wrap:wrap;
+  max-width:280px; padding:4px; box-shadow:0 6px 24px rgba(0,0,0,.25);
+}
+.ctx.sh{ display:flex; }
+.cxi{ padding:12px 16px; color:#FFF; font-size:14px; cursor:pointer; text-align:center; min-width:60px; border-radius:6px; transition:background .2s; }
+.cxi:active{ background:rgba(255,255,255,.1); }
+.modal{
+  position:absolute; 
+  top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.5);
+  z-index:300; display:none; justify-content:center; align-items:center; backdrop-filter:blur(5px);
+}
+.modal.sh{ display:flex; }
+.mbox{ background:var(--card); border-radius:var(--radius-lg); width:280px; overflow:hidden; position:relative; box-shadow:0 10px 40px rgba(0,0,0,.2); }
+.mbhd{ padding:20px; text-align:center; font-size:18px; font-weight:600; border-bottom:.5px solid var(--bd); }
+.mbbd{ padding:24px 20px; }
+.coming-soon{ display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; color:var(--t2); }
+.coming-soon .icon{ font-size:80px; margin-bottom:20px; opacity:.5; }
+.coming-soon .title{ font-size:20px; font-weight:600; margin-bottom:10px; }
+.coming-soon .desc{ font-size:14px; color:var(--t3); }
+
+#starMask{ position:absolute;top:0;left:0;width:100%;height:100%; background:rgba(0,0,0,0.5);display:none;z-index:998; }
+#starPanel{ position:absolute;top:0;left:-100%;width:100%;height:100%; background:#1e1e1e;color:#fff; transition:left 0.3s ease;padding:40px 16px 20px; z-index:999;box-sizing:border-box; }
+#detailPanel{ position:absolute;top:0;left:0;width:100%;height:100%; background:#1e1e1e;color:#fff; z-index:1000;box-sizing:border-box; padding:40px 16px 20px; display:none; }
+.panel-back-btn{ background:none;border:none;color:#ccc;cursor:pointer; padding:6px;border-radius:8px; }
+.panel-back-btn:hover{background:rgba(255,255,255,0.1);}
+.star-top-bar, .detail-top-bar{ display:flex;justify-content:space-between;align-items:center; color:#aaa;margin-bottom:20px;font-size:15px; }
+.edit-complete-btn{ color:#07c160;cursor:pointer;font-weight:500; }
+.star-item{ display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #333; position:relative;cursor:pointer; }
+.star-item .avatar{ width:44px;height:44px;background:#444;border-radius:8px; margin-right:12px;flex-shrink:0; }
+.star-item .info{flex:1;}
+.star-item .info .title{ font-size:16px;margin-bottom:3px; display:flex;justify-content:space-between;align-items:center; }
+.star-item .info .time-tag{ font-size:13px;color:#888;margin-left:8px; }
+.del-btn{ position:absolute;right:0;top:50%;transform:translateY(-50%); background:#fa5151;color:#fff;border:none;border-radius:6px; padding:4px 8px;font-size:12px;cursor:pointer; display:none; margin-left:10px; }
+.star-item.edit-mode{opacity:0.8;}
+.star-item.edit-mode .del-btn{display:block;}
+.detail-content{ background:#2d2d2d;border-radius:8px;padding:16px; line-height:1.6;font-size:15px; height:calc(100% - 80px);overflow-y:auto; }
+.detail-content h3{ font-size:18px;margin-bottom:12px;color:#fff; }
+.detail-content p{ margin-bottom:10px;color:#ddd; }
+.detail-content .meta{ font-size:13px;color:#888;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #3d3d3d; }
+
+.notification-banner { position: absolute; top: -100px; left: 12px; width: calc(100% - 24px); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 99999; transition: top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: auto; cursor: pointer; }
+.dark .notification-banner { background: rgba(30, 30, 30, 0.95); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.notification-banner.show { top: 45px; }
+.nb-icon { width: 38px; height: 38px; border-radius: 8px; background-color: var(--grn); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+.nb-icon svg { width: 24px; height: 24px; fill: #FFF; }
+.nb-content { flex: 1; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.nb-title { font-size: 15px; font-weight: 600; color: var(--t1); }
+.nb-desc { font-size: 14px; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-time { font-size: 12px; color: var(--t3); position: absolute; top: 14px; right: 14px; }
+
+.hold-talk-btn {
+    flex: 1; height: 35px; background: var(--card); color: var(--t1); border-radius: 4px;
+    display: none; align-items: center; justify-content: center; font-size: 15px; font-weight: 500;
+    user-select: none; transition: background 0.2s; touch-action: none; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.hold-talk-btn.active { background: var(--bd); }
+.record-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 999;
+    display: none; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 80px; backdrop-filter: blur(5px);
+}
+.record-overlay.show { display: flex; }
+.record-status-text { color: #ccc; font-size: 14px; margin-bottom: 40px; transition: color 0.2s; text-align: center; padding: 0 20px; line-height: 1.4; }
+.action-zones { display: flex; justify-content: space-between; width: 100%; padding: 0 40px; margin-bottom: 60px; position: relative; }
+.action-btn { width: 64px; height: 64px; background: #333; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ccc; transition: all 0.2s; }
+.action-btn svg { width: 24px; height: 24px; fill: currentColor; margin-bottom: 2px; }
+.action-btn span { font-size: 12px; }
+.action-btn.hover-cancel { background: #fff; color: #fa5151; transform: scale(1.2); }
+.action-btn.hover-text { background: #fff; color: #07c160; transform: scale(1.2); }
+.center-mic { width: 80px; height: 80px; background: #07c160; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); }
+.center-mic svg { width: 36px; height: 36px; fill: currentColor; }
+.voice-msg-btn {
+    padding: 12px 16px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: var(--chat-font-size); font-family: var(--custom-font); box-shadow: var(--shadow-sm);
+}
+.mrow.u .voice-msg-btn { background: var(--bub); color: #000; border-top-right-radius: 4px; flex-direction: row-reverse; }
+.mrow.a .voice-msg-btn { background: var(--abub); color: var(--t1); border-top-left-radius: 4px; }
+.voice-msg-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.mrow.u .voice-msg-btn svg { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+<input type="file" id="globalAvatarUploader" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" accept="image/*">
+
+<div class="phone-frame" id="mainPhoneFrame">
+  <div class="screen">
+      
+    <div id="desktop">
+      <div class="sbar"></div>
+      <div class="agrid">
+        
+        <div class="aitem" onclick="openApp()">
+          <div class="aico" style="background:var(--grn)">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="#FFF">
+              <path d="M8.5 7C5.46 7 3 9.13 3 11.75c0 1.48.87 2.81 2.24 3.68l-.56 1.68 1.97-1.01c.6.16 1.23.25 1.85.25.22 0 .44-.01.65-.04A4.83 4.83 0 019 15c0-2.76 2.46-5 5.5-5 .17 0 .33.01.5.02C14.27 8.2 11.6 7 8.5 7zm-2 2.5a1 1 0 110 2 1 1 0 010-2zm4 0a1 1 0 110 2 1 1 0 010-2zM14.5 11c-2.49 0-4.5 1.79-4.5 4s2.01 4 4.5 4c.53 0 1.04-.08 1.51-.23l1.6.82-.46-1.37C18.27 17.44 19 16.29 19 15c0-2.21-2.01-4-4.5-4zm-1.5 2.5a.75.75 0 110 1.5.75.75 0 010-1.5zm3 0a.75.75 0 110 1.5.75.75 0 010-1.5z"/>
+            </svg>
+          </div>
+          <div class="anam">微信</div>
+        </div>
+        <div class="aitem" onclick="openSettingsApp()">
+          <div class="aico" style="background:#8E8E93">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06-.06a1.65 1.65 0 0 0 1.82-.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <div class="anam">设置</div>
+        </div>
+        
+      </div>
+    </div>
+    <div id="app" class="appw">
+      <div class="pg on" id="pg-chats">
+        <div class="phdr">
+          <button class="hbtn star-btn" onclick="openStar()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="black" stroke-width="1.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </button>
+          <div>微信</div>
+          <button class="hbtn" onclick="$('topAddMenu').classList.add('sh')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sbar2">
+          <div class="sinp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+            </svg>
+            <input placeholder="搜索">
+          </div>
+        </div>
+        
+        <div class="pbody" id="chatListContainer">
+          <div class="cli" onclick="openChat('AI 助手', 'background:var(--grn)', $('settingsSysPrompt').value, '你好，我是你的AI助手。请确保你已在【设置】->【API开发配置】中填入了正确的 API 密钥和接口。')">
+            <div class="clav ai-avatar-class" id="chatListAvatar" style="background:var(--grn)"></div>
+            <div class="clif">
+              <div class="clt">
+                <span class="cln" id="chatListTitle">AI 助手</span>
+                <span class="clti">刚刚</span>
+              </div>
+              <div class="clm">点击体验真实 API 对话</div>
+            </div>
+          </div>
+        </div>
+        <div class="bnav" id="nav0"></div>
+      </div>
+      <div class="pg" id="pg-contacts">
+        <div class="phdr">
+          <div style="width:30px"></div>
+          <div>通讯录</div>
+          <button class="hbtn" onclick="$('topAddMenu').classList.add('sh')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sbar2">
+          <div class="sinp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+            </svg>
+            <input placeholder="搜索联系人">
+          </div>
+        </div>
+        <div class="pbody">
+          <div class="sc" style="margin-top:0">
+            <div class="sr" onclick="openPg('pg-addchar')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:#FA9D3B;margin-right:0"></div>
+                新的朋友
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:var(--grn);margin-right:0"></div>
+                仅聊天的朋友
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:var(--grn);margin-right:0"></div>
+                群聊
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:#007AFF;margin-right:0"></div>
+                标签
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:#007AFF;margin-right:0"></div>
+                公众号
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">
+                <div class="clav" style="width:36px;height:36px;background:#576B95;margin-right:0"></div>
+                企业微信联系人
+              </span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          
+          <div id="contactListContainer">
+            <div class="stitle">A</div>
+            <div class="cli" onclick="openChat('AI 助手', 'background:var(--grn)', $('settingsSysPrompt').value, '你好，我是你的AI助手。请确保你已在【设置】->【API开发配置】中填入了正确的 API 密钥和接口。')">
+              <div class="clav ai-avatar-class" style="background:var(--grn)"></div>
+              <div class="clif">
+                <div class="cln">AI 助手</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bnav" id="nav1"></div>
+      </div>
+      <div class="pg" id="pg-discover">
+        <div class="phdr">
+          <div style="width:30px"></div>
+          <div>发现</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">朋友圈</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">视频号</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">直播</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="sysAlert('打开相机扫一扫')">
+              <span class="sl">扫一扫</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">听一听</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">看一看</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">搜一搜</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">附近的人</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">小程序</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">游戏</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="bnav" id="nav2"></div>
+      </div>
+      <div class="pg" id="pg-me">
+        <div class="phdr">
+          <div style="width:30px"></div>
+          <div>我</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="pcard" onclick="openPg('pg-myprofile')">
+            <div class="pcav my-avatar-class" id="myAvatarDisplay" onclick="event.stopPropagation(); triggerAvatarUpload(this, 'my')"></div>
+            <div style="flex:1">
+              <div class="pcnm" id="myNameDisplay">微信用户</div>
+              <div class="pcsub">微信号：wxid_123456</div>
+            </div>
+            <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-services')">
+              <span class="sl">服务</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">收藏</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">朋友圈相册</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">视频号</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">卡包</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">表情</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-settings')">
+              <span class="sl">设置</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="bnav" id="nav3"></div>
+      </div>
+      <div class="pg" id="pg-chat">
+        <div class="phdr">
+          <button class="hbtn" onclick="closeChat()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div id="chatTopTitle">AI 助手</div>
+          <button class="hbtn" onclick="openPg('pg-aisettings')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="12" r="2.5"/>
+              <circle cx="12" cy="12" r="2.5"/>
+              <circle cx="19" cy="12" r="2.5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="cmsg" id="messages">
+          </div>
+        
+        <div class="ibar">
+          <button class="ibtn" id="toggleInputBtn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <g id="icon-voice">
+                    <circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1.1"/>
+                    <circle cx="8" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+                    <path d="M11.5 9.5a3.5 3.5 0 0 1 0 5M14.5 7.5a6.5 6.5 0 0 1 0 9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+                <g id="icon-keyboard" style="display: none;">
+                    <circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1.1"/>
+                    <path d="M7 10h1.5M11.25 10h1.5M15.5 10h1.5M9 13h1.5M13.5 13h1.5M8.5 16h7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+          </button>
+          <div class="ibinw" id="textInputWrapper">
+            <input class="ibin" id="msgInput" oninput="toggleSendBtn()" placeholder="发送消息...">
+          </div>
+          <div class="hold-talk-btn" id="holdTalkBtn">按住 说话</div>
+          <button class="ibtn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1.1" fill="none"/>
+                <circle cx="8.2" cy="9.5" r="1.5" fill="currentColor" stroke="none"/>
+                <circle cx="15.8" cy="9.5" r="1.5" fill="currentColor" stroke="none"/>
+                <path d="M 6.5 14.5 H 17.5 A 5.5 5.5 0 0 1 6.5 14.5 Z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="ibtn" onclick="$('plusMenu').classList.toggle('sh')">
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M12 6.5v11M6.5 12h11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="sbtn" id="sendBtn" onclick="sendMessage()">发送</button>
+        </div>
+        <div class="pmen" id="plusMenu">
+          <div class="pmi" onclick="sysAlert('打开相册')"><div class="pmico">📷</div><div class="pml">相册</div></div>
+          <div class="pmi" onclick="sysAlert('打开相机')"><div class="pmico">📸</div><div class="pml">拍摄</div></div>
+          <div class="pmi" onclick="sysAlert('语音通话/视频通话')"><div class="pmico">📹</div><div class="pml">视频通话</div></div>
+        </div>
+      </div>
+      
+      <div class="record-overlay" id="recordOverlay">
+          <div class="record-status-text" id="statusText">松开 发送</div>
+          <div class="action-zones">
+              <div class="action-btn" id="btnCancel">
+                  <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>取消</span>
+              </div>
+              <div class="action-btn" id="btnText">
+                  <svg viewBox="0 0 24 24"><text x="50%" y="65%" dominant-baseline="middle" text-anchor="middle" font-size="16" fill="currentColor" font-weight="bold">文</text></svg>
+                  <span>转文字</span>
+              </div>
+          </div>
+          <div class="center-mic" id="centerMic">
+              <svg viewBox="0 0 24 24">
+                  <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z"/>
+                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+          </div>
+      </div>
+
+      <div class="pg" id="pg-comingsoon">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-comingsoon')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>功能开发中</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="coming-soon">
+            <div class="icon">🚧</div>
+            <div class="title">该功能正在开发中</div>
+            <div class="desc">敬请期待更多精彩内容...</div>
+          </div>
+        </div>
+      </div>
+      <div class="pg" id="pg-api">
+        <div class="phdr">
+          <button class="hbtn" onclick="closeApiPg()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>API 开发与系统设置</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          
+          <div class="stitle">通用功能</div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">全屏模式 (沉浸体验)</span>
+              <div class="tgl" id="fsToggle" onclick="toggleFullScreen()"></div>
+            </div>
+          </div>
+          <div class="stitle">模块一：聊天大模型 (文本生成)</div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">接口地址(URL)</span>
+              <input class="svin" id="chatApiUrl" placeholder="例如 https://api.openai.com" value="https://api.openai.com">
+            </div>
+            <div class="sr">
+              <span class="sl">API 密钥</span>
+              <input class="svin" id="chatApiKey" type="password" placeholder="sk-...">
+            </div>
+            
+            <div class="sr" onclick="fetchModels()">
+              <span class="sl">获取/同步模型</span>
+              <span class="sv" style="color:var(--grn);font-weight:600;cursor:pointer;">一键自动获取</span>
+            </div>
+            <div class="sr">
+              <span class="sl">当前模型名称</span>
+              <input class="svin" id="chatApiModel" readonly style="pointer-events:none;" placeholder="点击上方获取，禁止手动输入">
+            </div>
+            <div class="sr" style="flex-wrap: wrap;">
+              <div style="width: 100%; display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span class="sl" style="font-size: 15px;">温度 (Temperature)</span>
+                <span id="tempValue" style="color:var(--t2); font-size: 15px;">0.7</span>
+              </div>
+              <input type="range" id="chatTemp" min="0" max="2" step="0.1" value="0.7" style="width: 100%;" oninput="document.getElementById('tempValue').textContent=this.value">
+            </div>
+          </div>
+          <button class="fbtn" style="background:var(--card);color:var(--t1);margin-top:10px;margin-bottom:20px;" onclick="testChatApi()">测试模型连通性</button>
+          <div class="stitle">模块二：语音合成 (MINIMAX)</div>
+          <div class="sc" style="margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom:1px solid var(--bd);">
+            <div class="sr">
+              <span class="sl">启用 Chatbot TTS</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">启用 Minimax</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+          <div class="sc" style="margin-top:0; border-top-left-radius:0; border-top-right-radius:0;">
+            <div class="sr">
+              <span class="sl">Group ID</span>
+              <input class="svin" placeholder="输入 Minimax Group ID">
+            </div>
+            <div class="sr">
+              <span class="sl">API</span>
+              <input class="svin" type="password" placeholder="输入 Minimax API 密钥">
+            </div>
+            <div class="sr">
+              <span class="sl">语音模型</span>
+              <input class="svin" placeholder="默认: Speech-02 HD" value="Speech-02 HD">
+            </div>
+            <div class="sr">
+              <span class="sl">服务区域</span>
+              <input class="svin" placeholder="如 cn-beijing">
+            </div>
+          </div>
+          <button class="fbtn" style="background:var(--card);color:var(--t1);margin-top:10px;margin-bottom:20px;" onclick="sysAlert('MINIMAX 功能仍在联调中，敬请期待！')">测试语音连通性</button>
+          
+          <button class="fbtn" onclick="sysAlert('所有API配置已保存')">保存所有配置</button>
+        </div>
+      </div>
+      <div class="pg" id="pg-settings">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>设置</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">账号与安全 (密码/联系人)</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-api')">
+              <span class="sl">API 开发配置</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-notifications')">
+              <span class="sl">通知</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">提示音与铃声</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-beautify')"> 
+              <span class="sl">美化CSS/字体</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-display')">
+              <span class="sl">界面与显示</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">朋友权限</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">个人信息与权限</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">存储空间</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">未成年人模式</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">关怀模式</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">聊天记录管理 (导入/导出)</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <button class="fbtn" style="background:var(--card);color:var(--t1)">切换账号</button>
+          <button class="fbtn dg" onclick="sysAlert('已退出登录')">退出登录</button>
+        </div>
+      </div>
+      
+      <div class="pg" id="pg-display">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-display')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>界面与显示</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stitle">深色模式</div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">跟随系统</span>
+              <div class="tgl" id="sysThemeToggle" onclick="toggleSystemTheme()"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">手动开启深色模式</span>
+              <div class="tgl" id="darkThemeToggle" onclick="toggleManualDarkTheme()"></div>
+            </div>
+          </div>
+          <div style="padding: 10px 16px; font-size: 13px; color: var(--t2); line-height: 1.5;">
+            开启“跟随系统”后，将自动根据手机操作系统的深色模式设置进行切换。
+          </div>
+        </div>
+      </div>
+      
+      <div class="pg" id="pg-notifications">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-notifications')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>通知</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stitle">微信未打开时</div>
+          <div class="sc" style="margin-top:0">
+            <div class="sr">
+              <span class="sl">系统消息通知</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">语音和视频通话通知</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">- 语音和视频通话用弹窗快捷接听</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr" onclick="openPg('pg-notif-details')">
+              <span class="sl">通知显示内容</span>
+              <span class="sv" id="notifDisplaySummary" style="text-align:right; line-height:1.4;">显示朋友和群聊的名称、<br>头像、消息内容</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <div class="stitle">微信打开时</div>
+          <div class="sc" style="margin-top:0">
+            <div class="sr">
+              <span class="sl">微信内消息横幅</span>
+              <div class="tgl on" id="bannerToggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">- 横幅显示内容</span>
+              <span class="sv">仅显示「你收到了 1 条消息」</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr">
+              <span class="sl">消息提示音</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">语音和视频通话来电铃声</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">振动</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="stitle">提示音与铃声</div>
+          <div class="sc" style="margin-top:0">
+            <div class="sr">
+              <span class="sl">消息提示音</span>
+              <span class="sv">默认</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr">
+              <span class="sl">来电铃声</span>
+              <span class="sv">沉溺</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" style="align-items:flex-start;">
+              <span class="sl" style="flex:1; line-height:1.4; white-space:normal;">呼叫我时朋友也可听见我的来电铃声</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <button class="fbtn" style="margin-top: 30px;" onclick="testInAppNotification()">模拟收到一条微信通知</button>
+        </div>
+      </div>
+
+      <div class="pg" id="pg-notif-details">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-notif-details')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>通知显示内容</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc" style="margin-top:0">
+            <div style="padding:14px 16px; border-bottom:.5px solid var(--bd);">
+               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                 <span class="sl" style="font-size:16px;">显示详情</span>
+                 <div class="tgl on" id="tglShowDetails" onclick="toggleNotifDetails(this)"></div>
+               </div>
+               <div style="font-size:13px; color:var(--t2); line-height:1.4;">开启后，将显示朋友名称、群聊名。你还可以选择显示更多信息。</div>
+            </div>
+            <div class="sr" id="rowShowAvatar">
+              <span class="sl" style="color:var(--t1);">- 显示头像</span>
+              <div class="tgl on" id="tglShowAvatar" onclick="updateNotifSummary(this)"></div>
+            </div>
+            <div class="sr" id="rowShowContent">
+              <span class="sl" style="color:var(--t1);">- 显示消息内容</span>
+              <div class="tgl on" id="tglShowContent" onclick="updateNotifSummary(this)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pg" id="pg-beautify">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-beautify')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>美化CSS/字体</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stitle">预览效果</div>
+          <div class="sc" style="padding: 16px; background: var(--bg);">
+            <div class="cmsg" style="padding: 0; background: transparent; overflow: visible;">
+              <div class="mrow a">
+                <div class="mav" style="background:var(--grn)"></div>
+                <div class="mbub">展示测试：刚好可以看出效果</div>
+              </div>
+              <div class="mrow u" style="margin-top: 10px;">
+                <div class="mbub">好的，文字和头像大小正合适</div>
+                <div class="mav my-avatar-class" style="background:#CCC"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stitle">聊天排版调节</div>
+          <div class="sc">
+            <div class="sr" style="flex-wrap: wrap;">
+              <div style="width: 100%; display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span class="sl" style="font-size: 15px;">聊天字号</span>
+                <span id="btyFontSizeVal" style="color:var(--t2); font-size: 15px;">16px</span>
+              </div>
+              <input type="range" id="btyFontSize" min="12" max="30" step="1" value="16" style="width: 100%;" oninput="updateBtyFontSize(this.value)">
+            </div>
+            <div class="sr" style="flex-wrap: wrap;">
+              <div style="width: 100%; display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span class="sl" style="font-size: 15px;">头像大小</span>
+                <span id="btyAvatarSizeVal" style="color:var(--t2); font-size: 15px;">42px</span>
+              </div>
+              <input type="range" id="btyAvatarSize" min="20" max="80" step="1" value="42" style="width: 100%;" oninput="updateBtyAvatarSize(this.value)">
+            </div>
+          </div>
+          <div class="stitle">自定义 CSS (高阶美化)</div>
+          <div class="sc">
+            <textarea id="btyCustomCss" placeholder="在这里编写或粘贴你的自定义 CSS 代码..." style="width: 100%; height: 120px; border: none; outline: none; padding: 16px; font-size: 14px; background: transparent; color: var(--t1); resize: none; font-family: monospace;"></textarea>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="document.getElementById('btyCssFile').click()">
+              <span class="sl" style="color:var(--blu);">点击上传本地 CSS 文件</span>
+              <span class="sv">支持 .css, .txt</span>
+              <input type="file" id="btyCssFile" style="display:none;" accept=".css,.txt" onchange="handleCssUpload(event)">
+            </div>
+          </div>
+          
+          <button class="fbtn" style="margin-top: 10px;" onclick="applyCustomCss()">应用自定义 CSS</button>
+          <div class="sc">
+            <div class="sr" style="display:flex; gap:10px;">
+              <input class="svin" id="newCssPresetName" placeholder="给这段CSS起个名字保存..." style="flex:1; text-align:left; margin-left:0;">
+              <span class="sv" style="color:var(--grn); font-weight:600; cursor:pointer; flex-shrink:0; padding-left:15px;" onclick="saveCssPreset()">保存</span>
+            </div>
+          </div>
+          <div class="sc" id="cssPresetListContainer"></div>
+          <div class="stitle">自定义字体库设置</div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">字体名称</span>
+              <input class="svin" id="btyFontName" placeholder="给字体起个名字 (如: MyFont)">
+            </div>
+            <div class="sr">
+              <span class="sl">字体 URL</span>
+              <input class="svin" id="btyFontUrl" placeholder="输入 woff/ttf 链接">
+            </div>
+            <div class="sr" onclick="document.getElementById('btyFontFile').click()">
+              <span class="sl" style="color:var(--blu);">点击上传本地字体文件</span>
+              <span class="sv">支持 ttf, otf, woff</span>
+              <input type="file" id="btyFontFile" style="display:none;" accept=".ttf,.otf,.woff,.woff2" onchange="handleFontUpload(event)">
+            </div>
+          </div>
+          <button class="fbtn" onclick="applyCustomFont()">应用自定义字体</button>
+          <div class="sc">
+            <div class="sr" style="display:flex; gap:10px;">
+              <input class="svin" id="newFontPresetName" placeholder="给当前字体设置起个名字保存..." style="flex:1; text-align:left; margin-left:0;">
+              <span class="sv" style="color:var(--grn); font-weight:600; cursor:pointer; flex-shrink:0; padding-left:15px;" onclick="saveFontPreset()">保存</span>
+            </div>
+          </div>
+          <div class="sc" id="fontPresetListContainer"></div>
+          
+          <button class="fbtn dg" style="margin-top:30px;" onclick="resetCustomSettings()">恢复全部默认设置</button>
+        </div>
+      </div>
+      <div class="pg" id="pg-services">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-services')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>服务</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc">
+            <div class="sr" onclick="sysAlert('展示付款码')">
+              <span class="sl">收付款</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">钱包</span>
+              <span class="sv" style="color:var(--t1);font-weight:600;">¥ 888.88</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">账单</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">零钱 / 零钱通</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr" onclick="openPg('pg-comingsoon')">
+              <span class="sl">银行卡 / 亲属卡</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr" onclick="sysAlert('手机充值')">
+              <span class="sl">手机充值</span>
+            </div>
+            <div class="sr" onclick="sysAlert('生活缴费')">
+              <span class="sl">生活缴费</span>
+            </div>
+            <div class="sr" onclick="sysAlert('赞赏码 / 群收款')">
+              <span class="sl">赞赏码 / 群收款</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pg" id="pg-aisettings">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-aisettings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>AI 助手设置</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">AI头像 (点击更换)</span>
+              <div class="pcav ai-avatar-class" id="settingsAiAvatar" style="width:48px;height:48px;background:var(--grn)" onclick="triggerAvatarUpload(this, 'ai')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">AI名称</span>
+              <input class="svin" id="settingsAiName" value="AI 助手">
+            </div>
+            <div class="sr">
+              <span class="sl">系统提示词(System Prompt)</span>
+              <input class="svin" id="settingsSysPrompt" value="你是一个有用的人工智能助手。">
+            </div>
+          </div>
+          
+          <div class="sc">
+            <div class="sr" onclick="openThoughtsHistory()">
+              <span class="sl">查看心声记录</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <button class="fbtn" onclick="saveAiSettings()">保存设置</button>
+        </div>
+      </div>
+      <div class="pg" id="pg-thoughts-history">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-thoughts-history')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>心声记录</div>
+          <button class="hbtn" onclick="clearThoughtsHistory()" style="font-size:15px; color:var(--red); width:auto; padding-right:16px;">清空</button>
+        </div>
+        <div class="pbody" id="thoughtsHistoryContainer" style="padding:10px 16px;">
+        </div>
+      </div>
+      <div class="pg" id="pg-myprofile">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-myprofile')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>个人信息</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">头像 (点击更换)</span>
+              <div class="pcav my-avatar-class" id="myProfileAvatar" style="width:48px;height:48px;background:#CCC" onclick="triggerAvatarUpload(this, 'my')"></div>
+            </div>
+            <div class="sr">
+              <span class="sl">名字</span>
+              <input class="svin" id="myProfileName" value="微信用户">
+            </div>
+            <div class="sr">
+              <span class="sl">拍一拍</span>
+              <input class="svin" value="的肩膀">
+            </div>
+            <div class="sr">
+              <span class="sl">微信号</span>
+              <input class="svin" value="wxid_123456">
+            </div>
+            <div class="sr">
+              <span class="sl">我的二维码</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr">
+              <span class="sl">更多</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="stitle">扩展人设与资料</div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">来电铃声</span>
+              <span class="sv">默认</span>
+              <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="sr">
+              <span class="sl">性别</span>
+              <select class="svin" style="appearance:auto;direction:rtl">
+                <option>男</option>
+                <option>女</option>
+              </select>
+            </div>
+            <div class="sr">
+              <span class="sl">地区</span>
+              <input class="svin" value="中国">
+            </div>
+            <div class="sr">
+              <span class="sl">手机号码</span>
+              <input class="svin" value="13800138000">
+            </div>
+            <div class="sr">
+              <span class="sl">年龄</span>
+              <input class="svin" type="number" placeholder="25">
+            </div>
+            <div class="sr">
+              <span class="sl">身高</span>
+              <input class="svin" placeholder="175cm">
+            </div>
+            <div class="sr">
+              <span class="sl">体重</span>
+              <input class="svin" placeholder="65kg">
+            </div>
+            <div class="sr">
+              <span class="sl">个性签名</span>
+              <input class="svin" placeholder="填写个性签名">
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sr">
+              <span class="sl">性格</span>
+              <input class="svin" placeholder="阳光、外向">
+            </div>
+            <div class="sr">
+              <span class="sl">外貌</span>
+              <input class="svin" placeholder="清爽干净">
+            </div>
+            <div class="sr">
+              <span class="sl">爱好</span>
+              <input class="svin" placeholder="阅读、游戏">
+            </div>
+            <div class="sr">
+              <span class="sl">MBTI</span>
+              <input class="svin" placeholder="ENFP">
+            </div>
+            <div class="sr">
+              <span class="sl">星座</span>
+              <input class="svin" placeholder="狮子座">
+            </div>
+            <div class="sr">
+              <span class="sl">职业</span>
+              <input class="svin" placeholder="自由职业">
+            </div>
+          </div>
+          <button class="fbtn" onclick="saveMyProfile()">保存</button>
+        </div>
+      </div>
+      <div class="pg" id="pg-addchar">
+        <div class="phdr">
+          <button class="hbtn" onclick="closePg('pg-addchar')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>添加朋友</div>
+          <div style="width:30px"></div>
+        </div>
+        <div class="pbody">
+          <div class="stitle">基础信息</div>
+          <div class="fg">
+            <div class="fl">头像(点击)</div>
+            <div class="pcav" id="newCharAvatar" style="width:40px;height:40px;background:var(--blu)" onclick="triggerAvatarUpload(this, 'newchar')"></div>
+          </div>
+          <div class="fg">
+            <div class="fl">姓名</div>
+            <input class="fi" id="newCharName" placeholder="必填">
+          </div>
+          <div class="fg">
+            <div class="fl">备注</div>
+            <input class="fi" placeholder="备注名">
+          </div>
+          <div class="fg">
+            <div class="fl">性别</div>
+            <select class="fi" style="appearance:auto;direction:rtl">
+              <option>男</option>
+              <option>女</option>
+            </select>
+          </div>
+          <div class="fg">
+            <div class="fl">年龄</div>
+            <input class="fi" type="number" placeholder="年龄">
+          </div>
+          <div class="fg">
+            <div class="fl">身高</div>
+            <input class="fi" placeholder="175cm">
+          </div>
+          <div class="fg">
+            <div class="fl">体重</div>
+            <input class="fi" placeholder="60kg">
+          </div>
+          <div class="fg">
+            <div class="fl">地区</div>
+            <input class="fi" placeholder="如 北京">
+          </div>
+          <div class="fg">
+            <div class="fl">手机号码</div>
+            <input class="fi" placeholder="手机号">
+          </div>
+          <div class="fg">
+            <div class="fl">微信号</div>
+            <input class="fi" placeholder="wxid_xxx">
+          </div>
+          <div class="fg">
+            <div class="fl">我的二维码</div>
+            <svg class="arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="fg">
+            <div class="fl">拍一拍</div>
+            <input class="fi" placeholder="的肩膀">
+          </div>
+          <div class="fg">
+            <div class="fl">签名</div>
+            <input class="fi" placeholder="个性签名">
+          </div>
+          
+          <div class="stitle">AI 人设与风格</div>
+          <div class="fg">
+            <div class="fl">性格</div>
+            <input class="fi" id="charXingge" placeholder="如 阳光、腹黑">
+          </div>
+          <div class="fg">
+            <div class="fl">外貌</div>
+            <input class="fi" placeholder="外貌特征">
+          </div>
+          <div class="fg">
+            <div class="fl">爱好</div>
+            <input class="fi" placeholder="爱好">
+          </div>
+          <div class="fg">
+            <div class="fl">MBTI</div>
+            <input class="fi" placeholder="ENFP">
+          </div>
+          <div class="fg">
+            <div class="fl">星座</div>
+            <input class="fi" placeholder="狮子座">
+          </div>
+          <div class="fg">
+            <div class="fl">职业</div>
+            <input class="fi" placeholder="职业">
+          </div>
+          <div class="fg">
+            <div class="fl">背景</div>
+            <input class="fi" id="charBg" placeholder="如 霸道总裁、邻家妹妹">
+          </div>
+          <div class="fg">
+            <div class="fl">语言</div>
+            <input class="fi" placeholder="中文、英文">
+          </div>
+          <div class="fg">
+            <div class="fl">说话风格</div>
+            <input class="fi" id="charStyle" placeholder="如 喜欢用颜文字">
+          </div>
+          <div class="fg">
+            <div class="fl">开场白</div>
+            <input class="fi" id="charGreeting" placeholder="添加成功后的第一句话">
+          </div>
+          <div class="fg">
+            <div class="fl">分句范围</div>
+            <input class="fi" placeholder="1-3句">
+          </div>
+          <div class="fg">
+            <div class="fl">回复字数上限</div>
+            <input class="fi" type="number" placeholder="100">
+          </div>
+          <div class="stitle">朋友圈权限</div>
+          <div class="sc" style="margin:0">
+            <div class="sr">
+              <span class="sl">允许发朋友圈</span>
+              <div class="tgl on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+          <div class="fg">
+            <div class="fl">发布次数限制</div>
+            <input class="fi" type="number" placeholder="0为不限">
+          </div>
+          <div class="stitle">专属角色语音合成 (TTS)</div>
+          <div class="sc" style="margin:0">
+            <div class="sr">
+              <span class="sl">覆盖全局 TTS 设置</span>
+              <div class="tgl" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+          <div class="fg">
+            <div class="fl">专属 Voice ID</div>
+            <input class="fi" placeholder="角色特有音色 ID">
+          </div>
+          <div class="fg">
+            <div class="fl">语速</div>
+            <input class="fi" type="number" value="1.0" step="0.1">
+          </div>
+          <div class="fg">
+            <div class="fl">语调</div>
+            <input class="fi" type="number" value="1.0" step="0.1">
+          </div>
+          <div class="stitle">主动加好友</div>
+          <div class="fg">
+            <div class="fl">验证文案</div>
+            <input class="fi" placeholder="我是xx，通过一下">
+          </div>
+          <button class="fbtn" onclick="addNewCharacter()">添加到通讯录</button>
+        </div>
+      </div>
+      
+      <div class="ctx" id="topAddMenu" style="top:60px;right:10px;left:auto;flex-direction:column;max-width:160px;padding:8px 0;">
+        <div class="cxi" style="text-align:left;border-bottom:.5px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:10px;" onclick="openPg('pg-addchar');$('topAddMenu').classList.remove('sh')">
+          添加朋友
+        </div>
+        <div class="cxi" style="text-align:left;display:flex;align-items:center;gap:10px;" onclick="openPg('pg-api');$('topAddMenu').classList.remove('sh')">
+          API 设置
+        </div>
+      </div>
+      <div class="modal" id="sysDlgM">
+        <div class="mbox">
+          <div class="mbhd" id="sysDlgTitle">提示</div>
+          <div class="mbbd" style="padding:20px 15px;text-align:center">
+            <div id="sysDlgDesc" style="font-size:15px;color:var(--t2);margin-bottom:15px;word-break: break-all;"></div>
+            <button class="fbtn" onclick="$('sysDlgM').classList.remove('sh')">确定</button>
+          </div>
+        </div>
+      </div>
+      <div id="starMask" onclick="closeStar()"></div>
+      <div id="starPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+          <div style="font-size:22px;font-weight:500;">星标</div>
+          <button class="panel-back-btn" onclick="closeStar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="22" height="22">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+        </div>
+        <div class="star-top-bar">
+          <div style="color:#fff;">星标内容</div>
+          <div class="edit-complete-btn" id="editCompleteBtn" onclick="toggleEditMode()">编辑</div>
+        </div>
+        <div style="height:calc(100% - 120px);overflow-y:auto;" id="starList">
+          <div class="star-item" onclick="openDetail('html')" oncontextmenu="longPressHandler(event)" ontouchstart="longPressHandler(event)">
+            <div class="avatar" style="background:#444;"></div>
+            <div class="info">
+              <div class="title">HTML收藏文件 <span class="time-tag" id="time1">加载中...</span></div>
+              <div style="font-size:13px;color:#aaa;">网页文件</div>
+            </div>
+            <button class="del-btn" onclick="deleteItem(this)">删除</button>
+          </div>
+          <div class="star-item" onclick="openDetail('note')" oncontextmenu="longPressHandler(event)" ontouchstart="longPressHandler(event)">
+            <div class="avatar" style="background:#555;"></div>
+            <div class="info">
+              <div class="title">我的收藏笔记 <span class="time-tag" id="time2">加载中...</span></div>
+              <div style="font-size:13px;color:#aaa;">纯文本笔记</div>
+            </div>
+            <button class="del-btn" onclick="deleteItem(this)">删除</button>
+          </div>
+        </div>
+      </div>
+      <div id="detailPanel">
+        <div class="detail-top-bar">
+          <button class="panel-back-btn" onclick="closeDetail()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="22" height="22">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div style="color:#fff;text-align:center;flex:1;">详情</div>
+          <div style="width:30px;"></div>
+        </div>
+        <div class="detail-content" id="detailContent">
+        </div>
+      </div>
+    </div>
+    
+    <div class="notification-banner" id="sysNotification" onclick="this.classList.remove('show')">
+      <div class="nb-icon">
+        <svg viewBox="0 0 24 24"><path d="M8.5 7C5.46 7 3 9.13 3 11.75c0 1.48.87 2.81 2.24 3.68l-.56 1.68 1.97-1.01c.6.16 1.23.25 1.85.25.22 0 .44-.01.65-.04A4.83 4.83 0 019 15c0-2.76 2.46-5 5.5-5 .17 0 .33.01.5.02C14.27 8.2 11.6 7 8.5 7zm-2 2.5a1 1 0 110 2 1 1 0 010-2zm4 0a1 1 0 110 2 1 1 0 010-2zM14.5 11c-2.49 0-4.5 1.79-4.5 4s2.01 4 4.5 4c.53 0 1.04-.08 1.51-.23l1.6.82-.46-1.37C18.27 17.44 19 16.29 19 15c0-2.21-2.01-4-4.5-4zm-1.5 2.5a.75.75 0 110 1.5.75.75 0 010-1.5zm3 0a.75.75 0 110 1.5.75.75 0 010-1.5z"/></svg>
+      </div>
+      <div class="nb-content">
+        <div class="nb-title">微信</div>
+        <div class="nb-desc" id="nbDescText">你收到了一条消息</div>
+      </div>
+      <div class="nb-time">现在</div>
+    </div>
+
+    <div class="home-indicator" onclick="closeApp()" title="返回桌面"></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function sysAlert(msg) { 
+  $('sysDlgDesc').textContent = msg; 
+  $('sysDlgM').classList.add('sh'); 
+}
+let directSettings = false; 
+let currentChatName = 'AI 助手';
+let currentChatAvatar = 'background:var(--grn)';
+let currentNewCharAvatar = null; 
+let messageHistory = [];
+
+window.chatSessions = {};
+
+function updateChatListPreview(name, text) {
+  let items = document.querySelectorAll('#chatListContainer .cli');
+  items.forEach(item => {
+    let nameEl = item.querySelector('.cln');
+    if (nameEl && nameEl.textContent === name) {
+      let msgEl = item.querySelector('.clm');
+      let timeEl = item.querySelector('.clti');
+      if (msgEl) msgEl.textContent = text;
+      if (timeEl) {
+        let now = new Date();
+        timeEl.textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+      }
+      let container = $('chatListContainer');
+      container.insertBefore(item, container.firstChild);
+    }
+  });
+}
+
+function saveCurrentSession() {
+  if (currentChatName) {
+    window.chatSessions[currentChatName] = {
+      html: $('messages').innerHTML,
+      history: JSON.parse(JSON.stringify(messageHistory))
+    };
+  }
+}
+
+const globalAvatarUploader = $('globalAvatarUploader');
+let currentAvatarTarget = null;
+let currentAvatarType = null; 
+
+function triggerAvatarUpload(element, type) {
+  if (window.event) { window.event.stopPropagation(); }
+  currentAvatarTarget = element;
+  currentAvatarType = type;
+  globalAvatarUploader.click();
+}
+
+function setAvatarBg(el, imgUrl) {
+  if (!el) return;
+  el.style.backgroundImage = `url("${imgUrl}")`;
+  el.style.backgroundColor = 'transparent';
+  el.style.backgroundSize = 'cover';
+  el.style.backgroundPosition = 'center';
+}
+
+globalAvatarUploader.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if(!file || !currentAvatarTarget) {
+    e.target.value = '';
+    return;
+  }
+  
+  const imgUrl = URL.createObjectURL(file);
+  setAvatarBg(currentAvatarTarget, imgUrl);
+
+  switch(currentAvatarType) {
+    case 'my':
+      document.querySelectorAll('.my-avatar-class').forEach(el => setAvatarBg(el, imgUrl));
+      setTimeout(() => document.querySelectorAll('.mrow.u .mav').forEach(el => setAvatarBg(el, imgUrl)), 100);
+      break;
+    case 'ai':
+      document.querySelectorAll('.ai-avatar-class').forEach(el => setAvatarBg(el, imgUrl));
+      const chatTopAv = $('chatTopAvatar');
+      if(chatTopAv) setAvatarBg(chatTopAv, imgUrl);
+      currentChatAvatar = currentAvatarTarget.style.cssText;
+      setTimeout(() => document.querySelectorAll('.mrow.a .mav').forEach(el => setAvatarBg(el, imgUrl)), 100);
+      break;
+    case 'newchar':
+      currentNewCharAvatar = currentAvatarTarget.style.cssText;
+      break;
+  }
+  e.target.value = '';
+  currentAvatarTarget = null;
+  currentAvatarType = null;
+});
+
+function openPg(id){ 
+  let el = $(id);
+  if (!el) { id = 'pg-comingsoon'; el = $(id); }
+  el.classList.add('on'); 
+  el.classList.add('top'); 
+}
+function closePg(id){ 
+  let el = $(id);
+  if (el) { el.classList.remove('on'); el.classList.remove('top'); }
+}
+function openApp(){ 
+  directSettings = false; 
+  $('app').classList.add('on'); 
+  $('desktop').classList.add('shrunk'); 
+  swTab(0); 
+}
+function openSettingsApp() {
+  directSettings = true; 
+  $('app').classList.add('on'); 
+  $('desktop').classList.add('shrunk'); 
+  openPg('pg-api'); 
+}
+function closeApp() {
+  $('app').classList.remove('on');
+  $('desktop').classList.remove('shrunk');
+}
+function closeApiPg() {
+  closePg('pg-api');
+  if (directSettings) { closeApp(); directSettings = false; }
+}
+
+function openChat(name, avatarStyle, sysPrompt, greeting) {
+  let targetName = name || $('settingsAiName').value || 'AI 助手';
+  let targetAvatar = avatarStyle || document.querySelector('#settingsAiAvatar').style.cssText || 'background:var(--grn)';
+
+  saveCurrentSession();
+
+  let isSwitching = (currentChatName !== targetName) || ($('messages').innerHTML.trim() === '');
+  
+  currentChatName = targetName;
+  currentChatAvatar = targetAvatar;
+  
+  let promptToUse = sysPrompt || $('settingsSysPrompt').value || '你是一个有用的人工智能助手。';
+  let greetingToUse = greeting || `你好，我是${currentChatName}。`;
+  
+  $('chatTopTitle').textContent = currentChatName;
+  let chatTopAv = $('chatTopAvatar');
+  if (chatTopAv) {
+      chatTopAv.style.cssText = currentChatAvatar + ';width:28px;height:28px;margin-right:0';
+  }
+
+  if (isSwitching) {
+    if (window.chatSessions[currentChatName]) {
+      $('messages').innerHTML = window.chatSessions[currentChatName].html;
+      messageHistory = window.chatSessions[currentChatName].history;
+
+      const myCurrentAv = document.querySelector('#myAvatarDisplay')?.style.cssText;
+      if(myCurrentAv) {
+         document.querySelectorAll('.mrow.u .mav').forEach(el => el.style.cssText = myCurrentAv);
+      }
+      if(currentChatAvatar) {
+         document.querySelectorAll('.mrow.a .mav').forEach(el => el.style.cssText = currentChatAvatar);
+      }
+
+    } else {
+      $('messages').innerHTML = '';
+      messageHistory = [
+        { role: "system", content: promptToUse }
+      ];
+      appendMessageUI('assistant', greetingToUse);
+      saveCurrentSession(); 
+    }
+  }
+
+  setTimeout(() => {
+    let msgContainer = $('messages');
+    if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+  }, 10);
+
+  openPg('pg-chat'); 
+}
+
+function closeChat(){ 
+  saveCurrentSession();
+  closePg('pg-chat'); 
+}
+
+let curTab = 0;
+const tabIds = ['pg-chats', 'pg-contacts', 'pg-discover', 'pg-me'];
+const navSvg = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+];
+const navLbl = ['微信', '通讯录', '发现', '我'];
+function swTab(i){
+  curTab = i;
+  tabIds.forEach((id, idx) => {
+    let el = $(id);
+    if(idx === i) el.classList.add('on');
+    else { el.classList.remove('on'); el.classList.remove('top'); }
+  });
+  renderNav();
+}
+function renderNav(){
+  for(let i=0; i<4; i++){
+    let h = '';
+    for(let j=0; j<4; j++){
+      h += `<div class="ni ${j===curTab?'ac':''}" onclick="swTab(${j})">${navSvg[j]}<span>${navLbl[j]}</span></div>`;
+    }
+    let navContainer = $('nav'+i);
+    if(navContainer) navContainer.innerHTML = h;
+  }
+}
+function toggleFullScreen() {
+  const frame = document.getElementById('mainPhoneFrame');
+  const tgl = document.getElementById('fsToggle');
+  
+  frame.classList.toggle('fullscreen');
+  const isFull = frame.classList.contains('fullscreen');
+  
+  tgl.classList.toggle('on', isFull);
+  
+  try {
+    const doc = document.documentElement;
+    if (isFull) {
+      if (doc.requestFullscreen) doc.requestFullscreen();
+      else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  } catch(e) {}
+}
+
+function saveAiSettings() {
+    const newName = $('settingsAiName').value.trim() || 'AI 助手';
+    currentChatName = newName;
+    
+    let topTitle = $('chatTopTitle');
+    if(topTitle) topTitle.textContent = newName;
+    
+    let listTitle = $('chatListTitle');
+    if(listTitle) listTitle.textContent = newName;
+    sysAlert('AI 设置已保存！');
+    closePg('pg-aisettings');
+}
+function saveMyProfile() {
+    const newName = $('myProfileName').value.trim() || '微信用户';
+    let nameDisplay = $('myNameDisplay');
+    if(nameDisplay) nameDisplay.textContent = newName;
+    sysAlert('个人信息已保存！');
+    closePg('pg-myprofile');
+}
+function addNewCharacter() {
+    const nameInput = $('newCharName');
+    const name = nameInput ? (nameInput.value || '新朋友') : '新朋友';
+    const styleStr = (currentNewCharAvatar || `background-color:var(--blu);`).replace(/"/g, "'");
+    
+    const xingge = $('charXingge').value || '未知';
+    const beijing = $('charBg').value || '未知';
+    const style = $('charStyle').value || '正常';
+    
+    const rawPrompt = `你扮演${name}。你的性格是：${xingge}。你的背景是：${beijing}。你的说话风格是：${style}。请完全沉浸在这个角色中与我对话。`;
+    const rawGreeting = $('charGreeting').value || `你好，我是${name}。`;
+    const safeName = name.replace(/'/g, "\\'");
+    const safeStyle = styleStr.replace(/'/g, "\\'");
+    const safePrompt = rawPrompt.replace(/'/g, "\\'");
+    const safeGreeting = rawGreeting.replace(/'/g, "\\'");
+    const clickEvent = `openChat('${safeName}', '${safeStyle}', '${safePrompt}', '${safeGreeting}')`;
+    
+    const contactHtml = `
+      <div class="cli" onclick="${clickEvent}">
+        <div class="clav" style="${styleStr}"></div>
+        <div class="clif"><div class="cln">${name}</div></div>
+      </div>
+    `;
+    let contactList = $('contactListContainer');
+    if(contactList) contactList.insertAdjacentHTML('beforeend', contactHtml);
+    
+    const chatHtml = `
+      <div class="cli" onclick="${clickEvent}">
+        <div class="clav" style="${styleStr}"></div>
+        <div class="clif">
+          <div class="clt"><span class="cln">${name}</span><span class="clti">刚刚</span></div>
+          <div class="clm">${rawGreeting}</div>
+        </div>
+      </div>
+    `;
+    let chatList = $('chatListContainer');
+    if(chatList) chatList.insertAdjacentHTML('afterbegin', chatHtml);
+    
+    sysAlert(`${name} 已成功添加到通讯录！在聊天列表点击 TA 即可开启角色扮演对话。`);
+    closePg('pg-addchar');
+    currentNewCharAvatar = null;
+}
+
+function toggleSendBtn(){
+  const input = $('msgInput');
+  const sendBtn = $('sendBtn');
+  if(sendBtn && input) sendBtn.classList.toggle('sh', input.value.trim() !== '');
+}
+
+function appendMessageUI(role, text) {
+    const messages = $('messages');
+    if(!messages) return null;
+    const msgDiv = document.createElement('div');
+    const isUser = role === 'user';
+    msgDiv.className = isUser ? 'mrow u' : 'mrow a';
+    
+    const myAvatarStyle = (document.querySelector('#myAvatarDisplay')?.style.cssText || 'background:#CCC').replace(/"/g, "'");
+    const aiAvatarStyle = (currentChatAvatar || 'background:var(--grn)').replace(/"/g, "'");
+    
+    if (isUser) {
+        msgDiv.innerHTML = `<div class="mbub">${text}</div><div class="mav my-avatar-class" style="${myAvatarStyle}"></div>`;
+    } else {
+        const isGlobalAI = (currentChatName === ($('settingsAiName').value || 'AI 助手'));
+        const avatarClass = isGlobalAI ? 'mav ai-avatar-class' : 'mav';
+        msgDiv.innerHTML = `<div class="${avatarClass}" style="${aiAvatarStyle}; cursor:pointer;" onclick="showAIThoughts(this)"></div><div class="mbub">${text}</div>`;
+    }
+    
+    messages.appendChild(msgDiv);
+    messages.scrollTop = messages.scrollHeight;
+    return msgDiv.querySelector('.mbub');
+}
+
+const THOUGHTS_HISTORY_KEY = 'wechat_ai_thoughts_history';
+function getThoughtsHistory() { 
+  try { return JSON.parse(localStorage.getItem(THOUGHTS_HISTORY_KEY)) || []; } catch(e) { return []; } 
+}
+function saveThoughtToStorage(thought) {
+    let list = getThoughtsHistory();
+    list.unshift(thought); 
+    if(list.length > 200) list.pop(); 
+    localStorage.setItem(THOUGHTS_HISTORY_KEY, JSON.stringify(list));
+}
+function clearThoughtsHistory() {
+    localStorage.removeItem(THOUGHTS_HISTORY_KEY);
+    renderThoughtsHistory();
+    sysAlert('心声记录已清空');
+}
+function openThoughtsHistory() {
+    renderThoughtsHistory();
+    openPg('pg-thoughts-history');
+}
+function renderThoughtsHistory() {
+    const container = $('thoughtsHistoryContainer');
+    if (!container) return;
+    const list = getThoughtsHistory();
+    
+    if(list.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:40px 20px; color:var(--t3); font-size:14px;">暂无心声记录</div>';
+        return;
+    }
+    
+    let html = '<div class="sc" style="margin-top:0;">';
+    list.forEach((t, i) => {
+        const isLast = i === list.length - 1;
+        const borderStyle = isLast ? '' : 'border-bottom:.5px solid var(--bd);';
+        html += `
+        <div style="padding:14px 16px; ${borderStyle}">
+            <div style="font-size:12px; color:var(--t3); margin-bottom:6px;">${t.time} · ${t.name}</div>
+            <div style="font-size:15px; color:var(--t1); line-height:1.5; word-break: break-all;">${t.text}</div>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+async function showAIThoughts(avatarEl) {
+    if (avatarEl.hasAttribute('data-thinking')) return;
+    
+    const apiKey = $('chatApiKey') ? $('chatApiKey').value.trim() : '';
+    let apiUrl = $('chatApiUrl') ? ($('chatApiUrl').value.trim() || 'https://api.openai.com') : 'https://api.openai.com';
+    const apiModel = $('chatApiModel') ? ($('chatApiModel').value.trim() || 'gpt-3.5-turbo') : 'gpt-3.5-turbo';
+    if (!apiKey) {
+        sysAlert("请先在 API 设置中配置密钥，才能偷听心声。");
+        return;
+    }
+    if (!apiUrl.endsWith('/v1/chat/completions')) {
+        apiUrl = apiUrl.replace(/\/$/, '') + '/v1/chat/completions';
+    }
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'thought-bubble';
+    bubble.innerText = "正在偷听心声...";
+    
+    const mrow = avatarEl.closest('.mrow.a');
+    if (!mrow) return;
+    mrow.appendChild(bubble);
+    
+    avatarEl.setAttribute('data-thinking', 'true');
+    
+    requestAnimationFrame(() => {
+        bubble.classList.add('show');
+    });
+    let contextHistory = messageHistory.slice(-3).map(m => `${m.role === 'user' ? '玩家' : '你'}: ${m.content}`).join('\n');
+    
+    let currentSystemPrompt = (messageHistory.length > 0 && messageHistory[0].role === 'system') 
+        ? messageHistory[0].content 
+        : ($('settingsSysPrompt').value || '你是一个有用的人工智能助手。');
+
+    const thoughtPrompt = `你正在扮演角色：${currentChatName}。根据以下最近的对话上下文，生成一句你现在真正的“内心OS”或“碎碎念”。
+要求：
+1. 必须符合你的人设。
+2. 可以是对玩家刚才那句话的吐槽、你隐藏的情感、或者是你没说出口的潜台词。
+3. 极度简短，不超过15个字。
+4. 不要加任何引号或其他多余符号。
+近期对话上下文：
+${contextHistory}`;
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: apiModel,
+                messages: [
+                    { role: "system", content: currentSystemPrompt },
+                    { role: "user", content: thoughtPrompt }
+                ],
+                temperature: 0.9, 
+                max_tokens: 30
+            })
+        });
+        const data = await response.json();
+        
+        if (data.error) { throw new Error(data.error.message); }
+        let replyText = data.choices[0].message.content.trim();
+        replyText = replyText.replace(/^["'「『]+|["'」』]+$/g, '');
+        
+        bubble.innerText = replyText;
+        const now = new Date();
+        const timeStr = `${now.getMonth()+1}-${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        saveThoughtToStorage({
+            time: timeStr,
+            name: currentChatName,
+            text: replyText
+        });
+    } catch (err) {
+        bubble.innerText = "脑电波连接失败...";
+        console.error("心声获取失败:", err);
+    }
+    setTimeout(() => {
+        bubble.classList.remove('show');
+        setTimeout(() => {
+            bubble.remove();
+            avatarEl.removeAttribute('data-thinking');
+        }, 300); 
+    }, 4000);
+}
+
+async function testChatApi() {
+    const apiKey = $('chatApiKey').value.trim();
+    let apiUrl = $('chatApiUrl').value.trim() || 'https://api.openai.com';
+    const apiModel = $('chatApiModel').value.trim() || 'gpt-3.5-turbo';
+    
+    if(!apiKey) return sysAlert("请先填写 API 密钥！");
+    
+    sysAlert("正在向接口发送测试请求，请稍候...");
+    
+    if (!apiUrl.endsWith('/v1/chat/completions')) { apiUrl = apiUrl.replace(/\/$/, '') + '/v1/chat/completions'; }
+    
+    try {
+        const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: apiModel,
+                messages: [{ role: "user", content: "hi, say 'ok' if you receive this." }],
+                max_tokens: 10
+            })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || 'API 内部错误');
+        sysAlert(`测试成功！成功连接到模型。\n模型回复: ${data.choices[0].message.content}`);
+    } catch(e) {
+        let msg = e.message;
+        if (e.name === 'TypeError' || msg.includes('Failed to fetch')) {
+            msg = "被浏览器跨域拦截 (CORS) 或网络不通！你需要使用反向代理链接。";
+        }
+        sysAlert(`测试失败: \n${msg}`);
+    }
+}
+async function fetchModels() {
+    const apiKey = $('chatApiKey').value.trim();
+    let apiUrl = $('chatApiUrl').value.trim() || 'https://api.openai.com';
+    
+    if(!apiKey) return sysAlert("请先填写 API 密钥！");
+    sysAlert("正在获取模型列表...");
+    
+    let baseUrl = apiUrl.replace(/\/v1\/chat\/completions$/, '').replace(/\/$/, '');
+    let modelsUrl = baseUrl + '/v1/models';
+    
+    try {
+        const res = await fetch(modelsUrl, {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${apiKey}` }
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        
+        if (data.data && data.data.length > 0) {
+            const firstModel = data.data[0].id;
+            $('chatApiModel').value = firstModel;
+            sysAlert(`获取成功！共发现 ${data.data.length} 个模型。\n已自动为您填入第一个可用模型: ${firstModel}`);
+        } else {
+            sysAlert("接口请求成功，但未返回任何可用模型。");
+        }
+    } catch(e) {
+        let msg = e.message;
+        if (e.name === 'TypeError' || msg.includes('Failed to fetch')) {
+            msg = "被浏览器跨域拦截 (CORS) 或接口不支持获取模型。";
+        }
+        sysAlert(`获取失败: \n${msg}`);
+    }
+}
+
+async function sendMessage(){
+  const input = $('msgInput');
+  if(!input) return;
+  const text = input.value.trim();
+  if(!text) return;
+  
+  const apiKeyEl = $('chatApiKey');
+  const apiUrlEl = $('chatApiUrl');
+  const apiModelEl = $('chatApiModel');
+  const tempEl = $('chatTemp');
+  
+  const apiKey = apiKeyEl ? apiKeyEl.value.trim() : '';
+  let apiUrl = apiUrlEl ? (apiUrlEl.value.trim() || 'https://api.openai.com') : 'https://api.openai.com';
+  const apiModel = apiModelEl ? (apiModelEl.value.trim() || 'gpt-3.5-turbo') : 'gpt-3.5-turbo';
+  const temperature = tempEl ? parseFloat(tempEl.value) : 0.7;
+  
+  messageHistory.push({ role: "user", content: text });
+  appendMessageUI('user', text);
+  input.value = '';
+  toggleSendBtn();
+  
+  updateChatListPreview(currentChatName, text);
+  saveCurrentSession();
+  
+  if(!apiKey) {
+      appendMessageUI('assistant', "请先在桌面【设置】->【API 开发配置】中填写 API 密钥！");
+      messageHistory.pop();
+      saveCurrentSession();
+      return;
+  }
+  const aiBubble = appendMessageUI('assistant', "对方正在输入...");
+  saveCurrentSession();
+  
+  if (!apiUrl.endsWith('/v1/chat/completions')) {
+      apiUrl = apiUrl.replace(/\/$/, '') + '/v1/chat/completions';
+  }
+  try {
+      const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+              model: apiModel,
+              messages: messageHistory,
+              temperature: temperature
+          })
+      });
+      const data = await response.json();
+      
+      if (data.error) { throw new Error(data.error.message || 'API 返回错误'); }
+      
+      const replyText = data.choices[0].message.content;
+      messageHistory.push({ role: "assistant", content: replyText });
+      if(aiBubble) aiBubble.textContent = replyText;
+      
+      updateChatListPreview(currentChatName, replyText);
+      saveCurrentSession();
+      
+      const chatPage = document.getElementById('pg-chat');
+      const appWindow = document.getElementById('app');
+      const isChatOpen = chatPage && chatPage.classList.contains('on');
+      const isAppOpen = appWindow && appWindow.classList.contains('on');
+
+      if (!isChatOpen || !isAppOpen) {
+          pushNotification(currentChatName, replyText, currentChatAvatar);
+      }
+      
+  } catch (err) {
+      let errMsg = err.message;
+      if (err.name === 'TypeError' || errMsg.includes('Failed to fetch')) {
+          errMsg = "网络请求失败。很大概率是被 CORS 跨域拦截了。请换用支持跨域的反代链接！";
+      }
+      if(aiBubble) aiBubble.textContent = "发送失败: " + errMsg;
+      messageHistory.pop();
+      updateChatListPreview(currentChatName, "发送失败: " + errMsg);
+      saveCurrentSession();
+  }
+}
+
+const msgInputEl = $('msgInput');
+if (msgInputEl) {
+    msgInputEl.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && this.value.trim() !== '') {
+            sendMessage();
+        }
+    });
+}
+
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.hbtn') && !e.target.closest('.ctx')) {
+    let mnu = $('topAddMenu');
+    if(mnu) mnu.classList.remove('sh');
+  }
+});
+renderNav();
+
+let isEditMode = false;
+let longPressTimer = null;
+const timeStore = {
+  html: localStorage.getItem('htmlTime') || (Date.now() - 3 * 60 * 1000),
+  note: localStorage.getItem('noteTime') || (Date.now() - 7 * 24 * 60 * 60 * 1000)
+};
+function formatTime(ts){
+  const diff = Date.now() - ts;
+  const m = 60*1000, h=60*m, d=24*h, w=7*d;
+  if(diff < m) return '刚刚';
+  if(diff < 30*m) return `${Math.floor(diff/m)}分钟前`;
+  if(diff < h) return '30分钟前';
+  if(diff < 12*h) return `${Math.floor(diff/h)}小时前`;
+  if(diff < d) return '今天';
+  if(diff < 2*d) return '昨天';
+  if(diff < 3*d) return '前天';
+  if(diff < w) return `${Math.floor(diff/d)}天前`;
+  return `${Math.floor(diff/w)}周前`;
+}
+function updateTimes(){
+  const t1 = document.getElementById('time1');
+  const t2 = document.getElementById('time2');
+  if(t1) t1.innerText = formatTime(timeStore.html);
+  if(t2) t2.innerText = formatTime(timeStore.note);
+}
+function openStar(){
+  document.getElementById('starMask').style.display = 'block';
+  document.getElementById('starPanel').style.left = '0';
+  updateTimes();
+  if(isEditMode) toggleEditMode();
+}
+function closeStar(){
+  document.getElementById('starPanel').style.left = '-100%';
+  setTimeout(()=>document.getElementById('starMask').style.display='none',300);
+  if(isEditMode) toggleEditMode();
+}
+function openDetail(type){
+  if(isEditMode) return;
+  timeStore[type] = Date.now();
+  localStorage.setItem(`${type}Time`, timeStore[type]);
+  updateTimes();
+  
+  const contentEl = document.getElementById('detailContent');
+  if(type === 'html'){
+    contentEl.innerHTML = `
+      <h3>HTML收藏文件详情</h3>
+      <div class="meta">更新时间：${formatTime(timeStore.html)} | 类型：网页文件</div>
+      <p>这是收藏的HTML网页文件内容，包含完整的网页结构和样式：</p>
+      <p>&lt;!DOCTYPE html&gt;</p>
+      <p>&lt;html lang="zh-CN"&gt;</p>
+      <p>&lt;head&gt;</p>
+      <p>&nbsp;&nbsp;&lt;meta charset="UTF-8"&gt;</p>
+      <p>&nbsp;&nbsp;&lt;title&gt;收藏的网页&lt;/title&gt;</p>
+      <p>&lt;/head&gt;</p>
+      <p>&lt;body&gt;</p>
+      <p>&nbsp;&nbsp;&lt;h1&gt;这是收藏的网页内容&lt;/h1&gt;</p>
+      <p>&nbsp;&nbsp;&lt;p&gt;通过星标功能快速访问的常用网页&lt;/p&gt;</p>
+      <p>&lt;/body&gt;</p>
+      <p>&lt;/html&gt;</p>
+    `;
+  } else if(type === 'note'){
+    contentEl.innerHTML = `
+      <h3>我的收藏笔记详情</h3>
+      <div class="meta">更新时间：${formatTime(timeStore.note)} | 类型：纯文本笔记</div>
+      <p>笔记内容：</p>
+      <p>1. 微信AI模拟器使用技巧</p>
+      <p>2. 星标功能可以快速访问常用内容</p>
+      <p>3. 长按列表项可以删除不需要的收藏</p>
+      <p>4. 点击列表项可以查看完整内容</p>
+      <p>5. 时间标签会自动更新真实相对时间</p>
+    `;
+  }
+  document.getElementById('detailPanel').style.display = 'block';
+}
+function closeDetail(){
+  document.getElementById('detailPanel').style.display = 'none';
+}
+function longPressHandler(e){
+  e.preventDefault();
+  clearTimeout(longPressTimer);
+  longPressTimer = setTimeout(()=>{if(!isEditMode) toggleEditMode()}, 300);
+}
+document.addEventListener('click',()=>clearTimeout(longPressTimer));
+document.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+function toggleEditMode(){
+  isEditMode = !isEditMode;
+  const btn = document.getElementById('editCompleteBtn');
+  document.querySelectorAll('.star-item').forEach(it=>it.classList.toggle('edit-mode', isEditMode));
+  btn.innerText = isEditMode ? '完成' : '编辑';
+}
+function deleteItem(btn){
+  const item = btn.closest('.star-item');
+  const timeTag = item.querySelector('.time-tag');
+  const type = timeTag.id === 'time1' ? 'html' : 'note';
+  
+  timeStore[type] = 0;
+  localStorage.removeItem(`${type}Time`);
+  
+  item.remove();
+  if(document.querySelectorAll('.star-item').length === 0){
+    toggleEditMode();
+    sysAlert('星标内容已全部删除');
+  }
+}
+updateTimes();
+
+const CSS_PRESETS_KEY = 'wechat_indep_css_presets';
+const FONT_PRESETS_KEY = 'wechat_indep_font_presets';
+function getCssPresets() { try { return JSON.parse(localStorage.getItem(CSS_PRESETS_KEY)) || []; } catch(e) { return []; } }
+function saveCssPresets(d) { localStorage.setItem(CSS_PRESETS_KEY, JSON.stringify(d)); }
+function getFontPresets() { try { return JSON.parse(localStorage.getItem(FONT_PRESETS_KEY)) || []; } catch(e) { return []; } }
+function saveFontPresets(d) { localStorage.setItem(FONT_PRESETS_KEY, JSON.stringify(d)); }
+
+function renderCssPresets() {
+    const presets = getCssPresets();
+    const container = document.getElementById('cssPresetListContainer');
+    if (!container) return;
+    let html = '';
+    presets.forEach((p, index) => {
+        html += `
+        <div class="sr">
+            <span class="sl" onclick="applyCssPreset(${index})" style="flex:1; color:var(--blu); font-weight:500;">${p.name}</span>
+            <span class="sv" onclick="deleteCssPreset(${index})" style="color:var(--red); padding:4px 8px; cursor:pointer;">删除</span>
+        </div>`;
+    });
+    if (presets.length === 0) html = `<div class="sr"><span class="sl" style="color:var(--t3); font-size:14px;">暂无保存的 CSS 预设</span></div>`;
+    container.innerHTML = html;
+}
+function saveCssPreset() {
+    const nameInput = document.getElementById('newCssPresetName');
+    const name = nameInput.value.trim();
+    if (!name) return sysAlert('请输入 CSS 预设名称！');
+    const presets = getCssPresets();
+    presets.push({
+        name: name,
+        css: document.getElementById('btyCustomCss').value
+    });
+    saveCssPresets(presets);
+    nameInput.value = '';
+    renderCssPresets();
+    sysAlert(`CSS 预设 "${name}" 已保存！`);
+}
+function applyCssPreset(index) {
+    const presets = getCssPresets();
+    const p = presets[index];
+    if (!p) return;
+    document.getElementById('btyCustomCss').value = p.css || '';
+    applyCustomCss(true);
+    sysAlert(`已切换到 CSS 预设: ${p.name}`);
+}
+function deleteCssPreset(index) {
+    const presets = getCssPresets();
+    presets.splice(index, 1);
+    saveCssPresets(presets);
+    renderCssPresets();
+}
+function applyCustomCss(silent = false) {
+  const cssText = document.getElementById('btyCustomCss').value;
+  let styleTag = document.getElementById('userCustomCss');
+  if (!styleTag) {
+    styleTag = document.createElement('style');
+    styleTag.id = 'userCustomCss';
+    document.head.appendChild(styleTag);
+  }
+  styleTag.innerHTML = cssText;
+  if(!silent) sysAlert('自定义 CSS 应用成功！');
+}
+function handleCssUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('btyCustomCss').value = e.target.result;
+    sysAlert('CSS 文件读取成功！请点击“应用自定义 CSS”生效。');
+  };
+  reader.readAsText(file);
+  event.target.value = ''; 
+}
+
+function renderFontPresets() {
+    const presets = getFontPresets();
+    const container = document.getElementById('fontPresetListContainer');
+    if (!container) return;
+    let html = '';
+    presets.forEach((p, index) => {
+        html += `
+        <div class="sr">
+            <span class="sl" onclick="applyFontPreset(${index})" style="flex:1; color:var(--blu); font-weight:500;">${p.name}</span>
+            <span class="sv" onclick="deleteFontPreset(${index})" style="color:var(--red); padding:4px 8px; cursor:pointer;">删除</span>
+        </div>`;
+    });
+    if (presets.length === 0) html = `<div class="sr"><span class="sl" style="color:var(--t3); font-size:14px;">暂无保存的字体预设</span></div>`;
+    container.innerHTML = html;
+}
+function saveFontPreset() {
+    const nameInput = document.getElementById('newFontPresetName');
+    const name = nameInput.value.trim();
+    if (!name) return sysAlert('请输入字体预设名称！');
+    const presets = getFontPresets();
+    presets.push({
+        name: name,
+        fontSize: document.getElementById('btyFontSize').value,
+        avatarSize: document.getElementById('btyAvatarSize') ? document.getElementById('btyAvatarSize').value : 42,
+        fontName: document.getElementById('btyFontName').value,
+        fontUrl: document.getElementById('btyFontUrl').value
+    });
+    saveFontPresets(presets);
+    nameInput.value = '';
+    renderFontPresets();
+    sysAlert(`字体预设 "${name}" 已保存！`);
+}
+function applyFontPreset(index) {
+    const presets = getFontPresets();
+    const p = presets[index];
+    if (!p) return;
+    
+    const newSize = p.fontSize || 16;
+    document.getElementById('btyFontSize').value = newSize;
+    updateBtyFontSize(newSize);
+    const newAvatarSize = p.avatarSize || 42;
+    if(document.getElementById('btyAvatarSize')) document.getElementById('btyAvatarSize').value = newAvatarSize;
+    updateBtyAvatarSize(newAvatarSize);
+    
+    document.getElementById('btyFontName').value = p.fontName || '';
+    document.getElementById('btyFontUrl').value = p.fontUrl || '';
+    uploadedFontFile = null; 
+    document.getElementById('btyFontFile').value = '';
+    if (p.fontName && p.fontUrl) {
+        applyCustomFont(true);
+    } else {
+        document.documentElement.style.setProperty('--custom-font', '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif');
+    }
+    sysAlert(`已切换到字体预设: ${p.name}`);
+}
+function deleteFontPreset(index) {
+    const presets = getFontPresets();
+    presets.splice(index, 1);
+    saveFontPresets(presets);
+    renderFontPresets();
+}
+function updateBtyFontSize(val) {
+  document.getElementById('btyFontSizeVal').innerText = val + 'px';
+  document.documentElement.style.setProperty('--chat-font-size', val + 'px');
+}
+function updateBtyAvatarSize(val) {
+  document.getElementById('btyAvatarSizeVal').innerText = val + 'px';
+  document.documentElement.style.setProperty('--chat-avatar-size', val + 'px');
+}
+let uploadedFontFile = null;
+function handleFontUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const fontNameInput = document.getElementById('btyFontName');
+  if (!fontNameInput.value.trim()) {
+    fontNameInput.value = file.name.split('.')[0]; 
+  }
+  uploadedFontFile = file;
+  document.getElementById('btyFontUrl').value = ''; 
+  sysAlert('字体文件已选中，请点击“应用自定义字体”生效。');
+}
+async function applyCustomFont(silent = false) {
+  const fontName = document.getElementById('btyFontName').value.trim() || 'CustomFont';
+  const fontUrlInput = document.getElementById('btyFontUrl').value.trim();
+  
+  if (!fontUrlInput && !uploadedFontFile) {
+    if(!silent) sysAlert('请填写字体直链 URL 或上传本地字体文件！');
+    return;
+  }
+  
+  try {
+    let fontUrlToLoad = fontUrlInput;
+    if (uploadedFontFile && !fontUrlInput) {
+        fontUrlToLoad = URL.createObjectURL(uploadedFontFile);
+    }
+    const customFont = new FontFace(fontName, `url("${fontUrlToLoad}")`);
+    const loadedFont = await customFont.load();
+    document.fonts.add(loadedFont);
+    document.documentElement.style.setProperty('--custom-font', `'${fontName}', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`);
+    if(!silent) sysAlert('字体应用成功！全局已生效！');
+  } catch (err) {
+    console.error(err);
+    if(!silent) sysAlert('字体加载失败！请确保你上传的是正常的 ttf/woff 文件。');
+  }
+}
+function resetCustomSettings() {
+  document.documentElement.style.setProperty('--custom-font', '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif');
+  document.getElementById('btyFontName').value = '';
+  document.getElementById('btyFontUrl').value = '';
+  uploadedFontFile = null;
+  document.getElementById('btyFontFile').value = '';
+  
+  document.getElementById('btyCustomCss').value = '';
+  const styleTag = document.getElementById('userCustomCss');
+  if (styleTag) styleTag.innerHTML = '';
+  
+  sysAlert('已恢复系统默认设置（字体与 CSS 已重置）');
+}
+
+const THEME_PREF_KEY = 'wechat_theme_pref'; 
+const systemThemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+systemThemeMedia.addEventListener('change', (e) => {
+  const pref = localStorage.getItem(THEME_PREF_KEY) || 'system';
+  if (pref === 'system') { applyTheme(e.matches ? 'dark' : 'light'); }
+});
+function applyTheme(theme) {
+  if (theme === 'dark') { document.body.classList.add('dark'); } 
+  else { document.body.classList.remove('dark'); }
+}
+function initTheme() {
+  const pref = localStorage.getItem(THEME_PREF_KEY) || 'system';
+  const sysToggle = document.getElementById('sysThemeToggle');
+  const darkToggle = document.getElementById('darkThemeToggle');
+  
+  if (pref === 'system') {
+    if(sysToggle) sysToggle.classList.add('on');
+    if(darkToggle) darkToggle.classList.remove('on');
+    applyTheme(systemThemeMedia.matches ? 'dark' : 'light');
+  } else if (pref === 'dark') {
+    if(sysToggle) sysToggle.classList.remove('on');
+    if(darkToggle) darkToggle.classList.add('on');
+    applyTheme('dark');
+  } else {
+    if(sysToggle) sysToggle.classList.remove('on');
+    if(darkToggle) darkToggle.classList.remove('on');
+    applyTheme('light');
+  }
+}
+function toggleSystemTheme() {
+  const sysToggle = document.getElementById('sysThemeToggle');
+  const darkToggle = document.getElementById('darkThemeToggle');
+  const isOn = sysToggle.classList.contains('on');
+  
+  if (!isOn) {
+    sysToggle.classList.add('on');
+    darkToggle.classList.remove('on');
+    localStorage.setItem(THEME_PREF_KEY, 'system');
+    applyTheme(systemThemeMedia.matches ? 'dark' : 'light');
+  } else {
+    sysToggle.classList.remove('on');
+    localStorage.setItem(THEME_PREF_KEY, 'light');
+    applyTheme('light');
+  }
+}
+function toggleManualDarkTheme() {
+  const sysToggle = document.getElementById('sysThemeToggle');
+  const darkToggle = document.getElementById('darkThemeToggle');
+  const isOn = darkToggle.classList.contains('on');
+  
+  if(sysToggle) sysToggle.classList.remove('on');
+  
+  if (!isOn) {
+    darkToggle.classList.add('on');
+    localStorage.setItem(THEME_PREF_KEY, 'dark');
+    applyTheme('dark');
+  } else {
+    darkToggle.classList.remove('on');
+    localStorage.setItem(THEME_PREF_KEY, 'light');
+    applyTheme('light');
+  }
+}
+
+// ==========================================
+// 全局通知弹窗与细节开关控制逻辑
+// ==========================================
+let notifTimer = null;
+
+function toggleNotifDetails(el) {
+    el.classList.toggle('on');
+    let isOn = el.classList.contains('on');
+    
+    if (!isOn) {
+        $('rowShowAvatar').style.opacity = '0.4';
+        $('rowShowAvatar').style.pointerEvents = 'none';
+        $('rowShowContent').style.opacity = '0.4';
+        $('rowShowContent').style.pointerEvents = 'none';
+    } else {
+        $('rowShowAvatar').style.opacity = '1';
+        $('rowShowAvatar').style.pointerEvents = 'auto';
+        $('rowShowContent').style.opacity = '1';
+        $('rowShowContent').style.pointerEvents = 'auto';
+    }
+    updateNotifSummary();
+}
+
+function updateNotifSummary(el) {
+    if(el) el.classList.toggle('on');
+    
+    let showDetails = $('tglShowDetails').classList.contains('on');
+    let showAvatar = $('tglShowAvatar').classList.contains('on');
+    let showContent = $('tglShowContent').classList.contains('on');
+    
+    let summaryEl = $('notifDisplaySummary');
+    
+    if (!showDetails) {
+        summaryEl.innerHTML = '不显示';
+    } else {
+        let parts = ['名称'];
+        if (showAvatar) parts.push('头像');
+        if (showContent) parts.push('消息内容');
+        
+        if (parts.length === 3) {
+            summaryEl.innerHTML = '显示朋友和群聊的名称、<br>头像、消息内容';
+        } else {
+            summaryEl.innerHTML = `显示朋友和群聊的${parts.join('和')}`;
+        }
+    }
+}
+
+function pushNotification(senderName, messageText, avatarStyle) {
+  const bannerToggle = document.getElementById('bannerToggle');
+  if (bannerToggle && !bannerToggle.classList.contains('on')) { return; }
+
+  let showDetails = $('tglShowDetails') ? $('tglShowDetails').classList.contains('on') : true;
+  let showAvatar = $('tglShowAvatar') ? $('tglShowAvatar').classList.contains('on') : true;
+  let showContent = $('tglShowContent') ? $('tglShowContent').classList.contains('on') : true;
+
+  const titleEl = document.querySelector('.nb-title');
+  const descEl = document.getElementById('nbDescText');
+  const iconEl = document.querySelector('.nb-icon');
+
+  const defaultWechatIcon = '<svg viewBox="0 0 24 24"><path d="M8.5 7C5.46 7 3 9.13 3 11.75c0 1.48.87 2.81 2.24 3.68l-.56 1.68 1.97-1.01c.6.16 1.23.25 1.85.25.22 0 .44-.01.65-.04A4.83 4.83 0 019 15c0-2.76 2.46-5 5.5-5 .17 0 .33.01.5.02C14.27 8.2 11.6 7 8.5 7zm-2 2.5a1 1 0 110 2 1 1 0 010-2zm4 0a1 1 0 110 2 1 1 0 010-2zM14.5 11c-2.49 0-4.5 1.79-4.5 4s2.01 4 4.5 4c.53 0 1.04-.08 1.51-.23l1.6.82-.46-1.37C18.27 17.44 19 16.29 19 15c0-2.21-2.01-4-4.5-4zm-1.5 2.5a.75.75 0 110 1.5.75.75 0 010-1.5zm3 0a.75.75 0 110 1.5.75.75 0 010-1.5z"/></svg>';
+
+  if (!showDetails) {
+      if (titleEl) titleEl.textContent = '微信';
+      if (descEl) descEl.textContent = '你收到了一条消息';
+      if (iconEl) {
+          iconEl.innerHTML = defaultWechatIcon;
+          iconEl.style.cssText = 'width: 38px; height: 38px; border-radius: 8px; background-color: var(--grn); flex-shrink: 0; display: flex; justify-content: center; align-items: center;';
+      }
+  } else {
+      if (titleEl) titleEl.textContent = senderName; 
+      if (descEl) descEl.textContent = showContent ? messageText : '你收到了一条消息';
+      
+      if (iconEl) {
+          if (showAvatar && avatarStyle) {
+              iconEl.innerHTML = ''; 
+              iconEl.style.cssText = avatarStyle + '; width: 38px; height: 38px; border-radius: 8px; background-size: cover; background-position: center; flex-shrink: 0;';
+          } else {
+              iconEl.innerHTML = defaultWechatIcon;
+              iconEl.style.cssText = 'width: 38px; height: 38px; border-radius: 8px; background-color: var(--grn); flex-shrink: 0; display: flex; justify-content: center; align-items: center;';
+          }
+      }
+  }
+
+  try { if (navigator.vibrate) navigator.vibrate(200); } catch(e) {}
+
+  const notif = document.getElementById('sysNotification');
+  notif.classList.remove('show');
+  clearTimeout(notifTimer);
+  
+  setTimeout(() => {
+    notif.classList.add('show');
+    notifTimer = setTimeout(() => { notif.classList.remove('show'); }, 3500);
+  }, 100);
+}
+
+function testInAppNotification() {
+  pushNotification("微信团队", "这是一条测试通知！你等下可以直接去聊天框和 AI 说话看真实效果。", "background:#07C160");
+}
+
+const toggleInputBtn = $('toggleInputBtn');
+const iconVoice = $('icon-voice');
+const iconKeyboard = $('icon-keyboard');
+const textInputWrapper = $('textInputWrapper');
+const holdTalkBtn = $('holdTalkBtn');
+const recordOverlay = $('recordOverlay');
+const statusText = $('statusText');
+const btnCancel = $('btnCancel');
+const btnText = $('btnText');
+
+let isVoiceMode = false;
+let isRecording = false;
+let isPressing = false;
+let mediaRecorder;
+let audioChunks = [];
+let startTime;
+let currentAction = 'send';
+let startX = 0, startY = 0;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let recognizedText = "";
+
+function initRecognition() {
+    if (!SpeechRecognition) return;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'zh-CN';
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.onresult = (e) => {
+        recognizedText = e.results[0][0].transcript;
+        if (currentAction === 'text') statusText.textContent = recognizedText || "聆听中...";
+    };
+    recognition.onerror = (err) => console.log("识别异常");
+}
+initRecognition();
+
+if (toggleInputBtn) {
+    toggleInputBtn.addEventListener('click', () => {
+        isVoiceMode = !isVoiceMode;
+        if (isVoiceMode) {
+            iconVoice.style.display = 'none';
+            iconKeyboard.style.display = 'block';
+            textInputWrapper.style.display = 'none';
+            holdTalkBtn.style.display = 'flex';
+            if ($('sendBtn')) $('sendBtn').classList.remove('sh');
+        } else {
+            iconVoice.style.display = 'block';
+            iconKeyboard.style.display = 'none';
+            textInputWrapper.style.display = 'flex';
+            holdTalkBtn.style.display = 'none';
+            $('msgInput').focus();
+            toggleSendBtn();
+        }
+    });
+}
+
+if (holdTalkBtn) {
+    holdTalkBtn.addEventListener('touchstart', handleTouchStart, { passive: false });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
+
+    holdTalkBtn.addEventListener('mousedown', (e) => {
+        handleTouchStart({ touches: [{ clientX: e.clientX, clientY: e.clientY }], preventDefault: () => e.preventDefault() });
+    });
+    window.addEventListener('mousemove', (e) => {
+        if (isPressing) handleTouchMove({ touches: [{ clientX: e.clientX, clientY: e.clientY }] });
+    });
+    window.addEventListener('mouseup', () => {
+        if (isPressing) handleTouchEnd();
+    });
+}
+
+async function handleTouchStart(e) {
+    if (e.preventDefault) e.preventDefault();
+    const touch = e.touches ? e.touches[0] : e;
+    startX = touch.clientX; startY = touch.clientY;
+    currentAction = 'send'; isPressing = true; startTime = Date.now(); recognizedText = "";
+
+    try { if (recognition) recognition.start(); } catch (e) {}
+
+    holdTalkBtn.classList.add('active');
+    holdTalkBtn.textContent = '松开 结束';
+    recordOverlay.classList.add('show');
+    resetOverlayUI();
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (e) => e.data.size && audioChunks.push(e.data);
+        mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); processRecordResult(); };
+        mediaRecorder.start();
+        isRecording = true;
+    } catch (err) {
+        console.log("麦克风权限被拒绝或不支持");
+    }
+}
+
+function handleTouchMove(e) {
+    if (!isPressing) return;
+    const t = e.touches ? e.touches[0] : e;
+    const dx = t.clientX - startX, dy = startY - t.clientY;
+    
+    if (dy > 40) {
+        if (dx < -30) { currentAction = 'cancel'; setCancelUI(); }
+        else if (dx > 30) { currentAction = 'text'; setTextUI(); }
+        else { currentAction = 'send'; resetOverlayUI(); }
+    } else { currentAction = 'send'; resetOverlayUI(); }
+}
+
+function handleTouchEnd() {
+    if (!isPressing) return;
+    isPressing = false;
+    try { if (recognition) recognition.stop(); } catch (e) {}
+    holdTalkBtn.classList.remove('active');
+    holdTalkBtn.textContent = '按住 说话';
+    recordOverlay.classList.remove('show');
+    
+    if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') { 
+        mediaRecorder.stop(); 
+        isRecording = false; 
+    } else {
+        processRecordResult();
+    }
+}
+
+function processRecordResult() {
+    if (currentAction === 'cancel') return;
+    if (currentAction === 'text') { 
+        $('msgInput').value = recognizedText || "";
+        toggleSendBtn();
+        return; 
+    }
+    if (currentAction === 'send') {
+        const dur = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+        let url = "";
+        if (audioChunks.length) {
+            url = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/mp4' }));
+        }
+        sendVoiceToAI(url, dur, recognizedText);
+    }
+}
+
+async function sendVoiceToAI(url, dur, text) {
+    const clickAttr = url ? `onclick="new Audio('${url}').play()"` : `onclick="sysAlert('未录制到实际音频')"` ;
+    const voiceMsgHtml = `
+        <div class="voice-msg-btn" style="width:${Math.min(60, 20 + dur * 2)}%; min-width:70px;" ${clickAttr}>
+            <span>${dur}''</span>
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" fill="currentColor"/></svg>
+        </div>
+    `;
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'mrow u';
+    const myAvatarStyle = (document.querySelector('#myAvatarDisplay')?.style.cssText || 'background:#CCC').replace(/"/g, "'");
+    msgDiv.innerHTML = `${voiceMsgHtml}<div class="mav my-avatar-class" style="${myAvatarStyle}"></div>`;
+    $('messages').appendChild(msgDiv);
+    $('messages').scrollTop = $('messages').scrollHeight;
+
+    const logText = text ? text : "[发送了一条语音消息，但未能识别内容]";
+    messageHistory.push({ role: "user", content: logText });
+    updateChatListPreview(currentChatName, logText);
+    saveCurrentSession();
+    
+    const apiKey = $('chatApiKey') ? $('chatApiKey').value.trim() : '';
+    if(!apiKey) {
+        appendMessageUI('assistant', "请先在桌面【设置】->【API 开发配置】中填写 API 密钥！");
+        messageHistory.pop(); saveCurrentSession(); return;
+    }
+    const aiBubble = appendMessageUI('assistant', "对方正在输入...");
+    saveCurrentSession();
+    
+    let apiUrl = $('chatApiUrl') ? ($('chatApiUrl').value.trim() || 'https://api.openai.com') : 'https://api.openai.com';
+    const apiModel = $('chatApiModel') ? ($('chatApiModel').value.trim() || 'gpt-3.5-turbo') : 'gpt-3.5-turbo';
+    const temperature = $('chatTemp') ? parseFloat($('chatTemp').value) : 0.7;
+    if (!apiUrl.endsWith('/v1/chat/completions')) { apiUrl = apiUrl.replace(/\/$/, '') + '/v1/chat/completions'; }
+    
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({ model: apiModel, messages: messageHistory, temperature: temperature })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message || 'API 错误');
+        
+        const replyText = data.choices[0].message.content;
+        messageHistory.push({ role: "assistant", content: replyText });
+        if(aiBubble) aiBubble.textContent = replyText;
+        updateChatListPreview(currentChatName, replyText);
+        saveCurrentSession();
+        
+        const chatPage = document.getElementById('pg-chat');
+        const appWindow = document.getElementById('app');
+        const isChatOpen = chatPage && chatPage.classList.contains('on');
+        const isAppOpen = appWindow && appWindow.classList.contains('on');
+
+        if (!isChatOpen || !isAppOpen) {
+            pushNotification(currentChatName, replyText, currentChatAvatar);
+        }
+
+    } catch (err) {
+        if(aiBubble) aiBubble.textContent = "发送失败: " + err.message;
+        messageHistory.pop(); saveCurrentSession();
+    }
+}
+
+initTheme();
+renderCssPresets();
+renderFontPresets();
+</script>
+</body>
+</html>
